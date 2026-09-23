@@ -1,0 +1,76 @@
+# harbour-sailtoilet -- files git should not track.
+#
+# This repository carries the app, its build inputs and its tests. The
+# maintainer works in a folder that also holds the design documents and the
+# rest of the tooling; those belong to a separate private development
+# repository, so they are excluded here.
+docs/
+CLAUDE.md
+.claude/
+
+# tools/ is private-mirror-only, with one exception: the QML baseline gate is
+# a quality check with nothing sensitive in it (plus the fixtures it needs).
+# Note the `tools/*` form -- git does not descend into an excluded
+# *directory*, so a plain `tools/` would make the negations below do nothing.
+tools/*
+!tools/check-qml-baseline.sh
+# ...and the fixtures it pins its comment strippers against (test inputs only).
+!tools/fixtures/
+
+# Qt / qmake build output. build/rebuild-deps.pri is a build INPUT
+# (harbour-sailtoilet.pro includes it) and is tracked.
+/build/*
+!/build/rebuild-deps.pri
+build-*/
+*-build-*/
+.sdkshim/
+Makefile
+Makefile.*
+*.o
+*.a
+*.moc
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+qrc_*.cpp
+ui_*.h
+.qmake.stash
+target_wrapper.sh
+
+# Built test binaries and host-test run records
+tests/tst_*/tst_*
+!tests/tst_*/tst_*.cpp
+!tests/tst_*/tst_*.pro
+.host-test.log
+.run-all-mode
+.host-test-summary.txt
+
+# Sailfish IDE / Qt Creator per-user state (machine- and path-specific)
+*.pro.user
+*.pro.user.*
+*.autosave
+
+# RPM output
+RPMS/
+*.rpm
+*.tar.bz2
+
+# Editor / OS noise, and local shell/editor files
+*~
+*.swp
+.DS_Store
+/.bash_profile
+/.bashrc
+/.profile
+/.zprofile
+/.zshrc
+/.gitconfig
+/.gitmodules
+/.idea
+/.vscode
+/.mcp.json
+/.ripgreprc
+
+# Store submission assets and raw device screenshots -- not app source.
+Screenshot_*.png
+harbour-screenshots/

@@ -1,0 +1,89 @@
+// tools/fixtures/strip_c.fixture -- the MIT-QML-13(b2) byte-exact fixture for
+// SCAN_C_AWK (strip_c) in tools/check-security-gates.sh. NOT A BUILD INPUT,
+// on purpose: nothing in this repository sweeps *.fixture, and the extension
+// is neither .cpp nor .h because tools/check-qt56-syntax.sh sweeps
+// src/**/*.cpp and tools/hostcheck.pro compiles the backend. A fixture that
+// wandered into a build would be a self-inflicted wound.
+//
+// THE SHAPE LIST IS DERIVED, NOT ENUMERATED (THREAT_MODEL v1.9.3 §7.12.2).
+// This file used to be the four shapes (i)-(iv) someone thought of, and the
+// round-2 re-review found three more that had escaped -- the fourth recorded
+// instance of a hand-maintained closed set in this project. It is no longer
+// a list. The rule is: ONE CASE PER STATE AND PER TRANSITION THE SCANNER
+// IMPLEMENTS, and it is CHECKED MECHANICALLY -- the gate runs the scanner
+// over this file in census mode, where every state entry and every
+// transition is counted, and FAILS BY NAME on any that reads zero. So a
+// state added to the scanner without a case added here is visible as a
+// MISSING CASE rather than invisible as a missing thought, and no reader has
+// to trust that the list below is complete.
+//
+// STRIPPERCANARY DISCIPLINE: the token appears only where it must NOT
+// survive stripping, i.e. inside comments. It is deliberately absent from
+// every literal case below, because literal CONTENT is code and does
+// survive -- a canary there would trip the assertion that checks the
+// opposite property.
+void f(QNetworkReply *reply) {
+    reply->abort();  /* SHAPE (i), the DEMONSTRATED G1/T-Q32 DEFECT: a live
+       statement followed ON THE SAME LINE by a block comment that opens here
+       and closes two lines below. The sed range delete took the CALL with it.
+       STRIPPERCANARY */
+    reply->ignoreSslErrors();  /* SHAPE (i) again, on the one call MIT-NET-02
+       forbids outright -- the victim named in the script's own false header.
+       STRIPPERCANARY */
+    /* SHAPE (ii): this comment opens here and closes on the NEXT line, where
+       a live statement follows the closing marker. STRIPPERCANARY */ reply->deleteLater();
+    /* SHAPE (iii) left STRIPPERCANARY */ int guarded = 1; /* right STRIPPERCANARY */
+    const char *u = "https://overpass-api.de/api/interpreter";
+    /* an ordinary block STRIPPERCANARY comment, alone on its line */
+    // an ordinary line STRIPPERCANARY comment, alone on its line
+    char slash = '/';   // a quoted character literal holding a slash
+    reply->
+        abort();
+    (void)guarded; (void)u; (void)slash;
+}
+void g(QNetworkReply *reply) {
+    // CASE STATE-RAW-STRING + EDGE-RAW-CLOSED-SAME-LINE: a raw string that
+    // opens and closes on one line. Its body is CODE and survives whole.
+    const char *r1 = R"(raw on one line)";
+    // CASE EDGE-RAW-CLOSED-LATER-LINE + EDGE-RAW-OPAQUE-COMMENT: shape (v),
+    // THE LIVE FAIL-OPEN the round-3 re-review reproduced. Without
+    // raw-string state the /* below opens a block comment INSIDE the literal
+    // and the scanner blanks every line after it -- including the
+    // ignoreSslErrors() call, which MIT-NET-02 forbids outright and which
+    // the gate then reported as absent. Every line here is literal content
+    // and must come out UNCHANGED.
+    const char *r2 = LR"delim(
+        a /* b and a // c, both inside the literal
+    )delim";
+    reply->ignoreSslErrors();
+    // CASE EDGE-LITERAL-ESCAPE: a backslash escape inside a literal does not
+    // close it.
+    const char *e = "a\"b";
+    // CASE EDGE-LITERAL-SPLICED (string): shape (vi). The literal is
+    // continued onto the next line by the trailing backslash, so the // on
+    // the continuation is INSIDE it and must survive.
+    const char *s2 = "abc\
+def // still inside the literal";
+    reply->abort();
+    // CASE EDGE-LITERAL-SPLICED (char): the same edge on the char branch.
+    char nl = '\
+n';
+    // CASE EDGE-LINE-COMMENT-SPLICED: shape (vii), the MIRROR direction. C++
+    // splices in phase 2, before comments are recognised in phase 3, so the
+    // COMPILER discards the next line. A line-at-a-time scanner keeps it and
+    // the gate credits a line that is not in the binary -- fail-open for the
+    // positive-count family. The call below is NOT COMPILED and must be
+    // blanked. STRIPPERCANARY \
+    reply->ignoreSslErrors();
+    // CASE EDGE-LITERAL-RESET-AT-EOL: an unterminated literal is a TYPO, and
+    // the state is dropped at the newline rather than blinding the rest of
+    // the file. The line below opens a string that never closes and does not
+    // end in a backslash; the next line is ordinary code again.
+    const char *typo = "unterminated
+    int stillCode = 1;
+    (void)r1; (void)r2; (void)e; (void)s2; (void)nl; (void)typo; (void)stillCode;
+}
+/* SHAPE (iv): a block comment that is NEVER CLOSED. Everything from here to
+   the end of the file is comment and must be blanked STRIPPERCANARY -- and
+   the LINE COUNT must not move by even one.
+int neverReached = 0;

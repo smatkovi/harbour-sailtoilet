@@ -1,0 +1,154 @@
+{
+ "elements": [
+  {
+   "type": "node",
+   "id": 9007199254740993,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": "5",
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 0,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": -7,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12.5,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11,
+   "lat": "52.5",
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12,
+   "lat": 52.52,
+   "lon": null,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13,
+   "lat": 91.0,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14,
+   "lat": 52.52,
+   "lon": 181.0,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": "node",
+   "id": 15,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": []
+  },
+  {
+   "type": "node",
+   "id": 16,
+   "lat": 52.52,
+   "lon": 13.405
+  },
+  {
+   "type": "node",
+   "id": 17,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "cafe"
+   }
+  },
+  {
+   "type": "node",
+   "id": 18,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": 42
+   }
+  },
+  {
+   "type": "wayy",
+   "id": 19,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "type": 42,
+   "id": 20,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  "just a string",
+  {
+   "type": "node",
+   "id": 21,
+   "lat": 52.52,
+   "lon": 13.405,
+   "tags": {
+    "amenity": "toilets",
+    "name": 42,
+    "fee": [
+     "yes"
+    ],
+    "description": {
+     "x": 1
+    },
+    "level": null,
+    "charge": true,
+    "opening_hours": "Mo-Su 00:00-24:00"
+   }
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void f(QNetworkReply *reply) {
+    reply->abort();  
+
+
+
+    reply->ignoreSslErrors();  
+
+
+    
+ reply->deleteLater();
+     int guarded = 1; 
+    const char *u = "https://overpass-api.de/api/interpreter";
+    
+    
+    char slash = '/';   
+    reply->
+        abort();
+    (void)guarded; (void)u; (void)slash;
+}
+void g(QNetworkReply *reply) {
+    
+    
+    const char *r1 = R"(raw on one line)";
+    
+    
+    
+    
+    
+    
+    
+    const char *r2 = LR"delim(
+        a /* b and a // c, both inside the literal
+    )delim";
+    reply->ignoreSslErrors();
+    
+    
+    const char *e = "a\"b";
+    
+    
+    
+    const char *s2 = "abcdef // still inside the literal";
+
+    reply->abort();
+    
+    char nl = 'n';
+
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+    const char *typo = "unterminated
+    int stillCode = 1;
+    (void)r1; (void)r2; (void)e; (void)s2; (void)nl; (void)typo; (void)stillCode;
+}
+
+
+
+

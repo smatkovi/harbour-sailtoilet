@@ -1,0 +1,289 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import harbour.sailtoilet 1.0
+
+import "../components"
+
+// The single home for the search radius and the four persisted filters,
+// then units and the two destructive actions (each through a RemorseItem
+// rather than a confirmation dialog). The search block is at the top so the
+// tap from RadiusHeader lands on it without scrolling.
+//
+// Every switch says in its description what it does with unknown data: a
+// filter keeps a row only when the fact is positively confirmed.
+//
+// Nothing here is bound to record text: RemorseItem, TextSwitch and ComboBox
+// have no textFormat, so every string is a qsTr() literal or a number.
+Page {
+    id: page
+
+    allowedOrientations: Orientation.All
+
+    // "Clear saved results" names what will be removed. The counts come from
+    // the storage worker asynchronously and start as unknown.
+    property int cacheRecordCount: -1
+    property double cacheBytes: -1
+
+    onStatusChanged: {
+        if (status === PageStatus.Active)
+            ToiletSearch.requestStats()
+    }
+
+    Connections {
+        target: ToiletSearch
+        onStatsReady: {
+            page.cacheRecordCount = recordCount
+            page.cacheBytes = dbBytes
+        }
+    }
+
+    SilicaFlickable {
+        anchors.fill: parent
+        contentHeight: column.height + Theme.paddingLarge
+
+        VerticalScrollDecorator { }
+
+        Column {
+            id: column
+
+            width: page.width
+
+            PageHeader {
+                title: qsTr("Settings")
+            }
+
+            SectionHeader {
+                text: qsTr("Search")
+            }
+
+            ComboBox {
+                label: qsTr("Search within")
+                description: qsTr("A larger radius asks the server for a larger area and takes longer.")
+                currentIndex: AppSettings.radiusOptions().indexOf(String(AppSettings.radiusMetres))
+
+                menu: ContextMenu {
+                    Repeater {
+                        // Raw metre values, formatted here so the unit
+                        // follows the metric/imperial setting.
+                        model: AppSettings.radiusOptions()
+
+                        MenuItem {
+                            text: (UnitFormatter.formatVersion,
+                                   UnitFormatter.distance(parseInt(modelData, 10)))
+                            onClicked: AppSettings.radiusMetres = parseInt(modelData, 10)
+                        }
+                    }
+                }
+            }
+
+            // Changing the radius can start a network query, so errors and
+            // backoff are shown here too. Collapses to height 0 when there
+            // is nothing to say. Unlike MapPage, it stays empty in
+            // NotSearched: this page shows no result set.
+            // A plain Item does not inset itself, so the page margin is set
+            // here.
+            SearchOutcomeNote {
+                x: Theme.horizontalPageMargin
+                width: page.width - 2 * Theme.horizontalPageMargin
+                message: ToiletSearch.lastErrorText
+                waitText: ToiletSearch.retryWaitText
+            }
+
+            SectionHeader {
+                text: qsTr("Filters")
+            }
+
+            TextSwitch {
+                checked: AppSettings.filterWheelchair
+                text: qsTr("Wheelchair accessible")
+                description: qsTr("Only confirmed accessible. Toilets tagged 'limited', and those where nobody has recorded step-free access, are hidden.")
+                onClicked: AppSettings.filterWheelchair = checked
+            }
+
+            TextSwitch {
+                checked: AppSettings.filterChangingTable
+                text: qsTr("Baby changing table")
+                description: qsTr("Only confirmed. Toilets where nobody has recorded a changing table are hidden.")
+                onClicked: AppSettings.filterChangingTable = checked
+            }
+
+            TextSwitch {
+                checked: AppSettings.filterFree
+                text: qsTr("Free to use")
+                description: qsTr("Only confirmed free. Toilets where nobody has recorded whether there is a charge are hidden.")
+                onClicked: AppSettings.filterFree = checked
+            }
+
+            TextSwitch {
+                checked: AppSettings.filterOpenNow
+                text: qsTr("Open now")
+                description: qsTr("Only confirmed open, judged from the opening hours recorded in OpenStreetMap. Toilets with no hours, or hours this app cannot read, are hidden.")
+                onClicked: AppSettings.filterOpenNow = checked
+            }
+
+            Item {
+                width: 1
+                height: Theme.paddingMedium
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: ToiletModel.activeFilterCount > 0
+                text: qsTr("Clear filters")
+                onClicked: ToiletModel.clearFilters()
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Matching these filters: %1 of %2 saved results in range.")
+                      .arg(ToiletModel.count).arg(ToiletModel.candidateCount)
+            }
+
+            SectionHeader {
+                text: qsTr("Display")
+            }
+
+            ComboBox {
+                label: qsTr("Units")
+                currentIndex: AppSettings.units === AppSettings.Imperial ? 1 : 0
+
+                menu: ContextMenu {
+                    MenuItem {
+                        text: qsTr("Metric (m, km)")
+                        onClicked: AppSettings.units = AppSettings.Metric
+                    }
+                    MenuItem {
+                        text: qsTr("Imperial (ft, mi)")
+                        onClicked: AppSettings.units = AppSettings.Imperial
+                    }
+                }
+            }
+
+            SectionHeader {
+                text: qsTr("Saved data")
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Results are saved on this device so the app works without a connection. They are kept for up to 7 days and then discarded. Map tiles you have looked at are cached separately and are cleared with them.")
+            }
+
+            RemorseItem {
+                id: clearCacheRemorse
+            }
+
+            BackgroundItem {
+                id: clearCacheItem
+
+                width: parent.width
+                height: Theme.itemSizeMedium
+
+                onClicked: clearCacheRemorse.execute(clearCacheItem,
+                                                     qsTr("Clearing saved results"),
+                                                     function() { ToiletSearch.clearCache() })
+
+                Column {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                        leftMargin: Theme.horizontalPageMargin
+                        rightMargin: Theme.horizontalPageMargin
+                    }
+
+                    Label {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        truncationMode: TruncationMode.Fade
+                        color: clearCacheItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        text: qsTr("Clear saved results")
+                    }
+
+                    Label {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: clearCacheItem.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                        text: page.cacheRecordCount < 0
+                              ? qsTr("Saved results and the cached map tiles.")
+                              : qsTr("%n saved result(s), about %1 kB, plus the cached map tiles.", "",
+                                     page.cacheRecordCount)
+                                .arg(Math.max(1, Math.round(page.cacheBytes / 1024)))
+                    }
+                }
+            }
+
+            RemorseItem {
+                id: clearAllRemorse
+            }
+
+            BackgroundItem {
+                id: clearAllItem
+
+                width: parent.width
+                height: Theme.itemSizeMedium
+
+                onClicked: clearAllRemorse.execute(clearAllItem,
+                                                   qsTr("Clearing everything"),
+                                                   function() { ToiletSearch.clearAllData() })
+
+                Column {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                        leftMargin: Theme.horizontalPageMargin
+                        rightMargin: Theme.horizontalPageMargin
+                    }
+
+                    Label {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        truncationMode: TruncationMode.Fade
+                        color: clearAllItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        text: qsTr("Clear all data")
+                    }
+
+                    Label {
+                        width: parent.width
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: clearAllItem.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                        text: qsTr("Saved results, cached map tiles, and every setting on this page, including the last place you searched.")
+                    }
+                }
+            }
+
+            Item {
+                width: 1
+                height: Theme.paddingLarge
+            }
+
+            BackgroundItem {
+                width: parent.width
+                height: Theme.itemSizeSmall
+                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    text: qsTr("About and privacy")
+                }
+            }
+        }
+    }
+}

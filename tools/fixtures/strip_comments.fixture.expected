@@ -1,0 +1,100 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import QtQuick 2.0
+Item {
+    
+    
+    
+    property int a: 1         
+
+ property int b: 2      
+                              
+                              
+     property int c: 3 
+    property int d: 4         
+                              
+                              
+                              
+
+    
+    
+    
+    
+    
+    
+    
+    
+    property string endpoint: "https:
+    property string glyph: "image:
+
+    
+    
+    
+    
+    
+    
+    
+    Label {
+        id: manualIndicator
+        visible: ToiletSearch.centreMode === ToiletSearch.Manual
+        text: qsTr("Fixture indicator")
+    }
+
+    
+    
+    
+    property int e: 5         
+    property int f: 6         
+
+    
+    
+    
+    property int g: 7  property int h: 8
+
+    
+    
+    
+    
+    
+    
+    
+    
+    property string single: 'a single-quoted literal'
+    
+    property string escaped: "a \" b"
+    
+    
+    
+    property string unterminated: "oops
+    property int afterUnterminated: 9
+
+    
+
+
+
+

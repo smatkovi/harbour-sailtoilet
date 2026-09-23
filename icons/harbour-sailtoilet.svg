@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="86" height="86" viewBox="0 0 86 86">
+  <title>SailToilet</title>
+  <desc>Original work for SailToilet: the word WC, white, drawn as two filled outline paths on a filled disc. The letterforms are authored in this repository, not set from a typeface. No third-party artwork, no traced font, no ISO 7001 symbol. GPLv3, same as the application.</desc>
+
+  <!-- US-10 / ARCHITECTURE.md 15.7 / MIT-PKG-05.
+       Design grid is 86x86, so one design unit is one pixel at the
+       smallest shipped size and a unit figure below is also a pixel figure.
+       Everything outside the disc is transparent.
+       Disc diameter 79 = 91.9% of the canvas (Silica launcher idiom: one
+       filled shape, flat, no bevel/shadow/outline ring).
+       Two colours only. #123B5E vs #FFFFFF is 11.6:1 luminance contrast, so
+       the icon also reads in greyscale (NFR-07 / AC-9.21). That contrast
+       floor is carried by name as AC-12.31 and stands without
+       re-measurement: neither colour moves in this change.
+       HYGIENE (MIT-PKG-05 b,c): no <script>, no <foreignObject>, no <image>,
+       no href/xlink:href, no DOCTYPE, no entity, no <metadata>, no
+       sodipodi:*/inkscape:* attributes, no absolute path, no author field.
+       Rendered to PNG by tools/render-icons.sh. This file is NOT installed.
+       The shipped PNG bytes are a function of this file AND the renderer:
+       rsvg-convert 2.62.3 / cairo 1.18.4 (pango 1.58.2 present, not
+       consulted (AC-16.52)). -->
+
+  <circle cx="43" cy="43" r="39.5" fill="#123B5E"/>
+
+  <!-- US-16 / ADR-047 / ADR-048 (2026-09-17): the mark is the word WC,
+       white, on the disc above. Both letters are outlines authored in this
+       repository: two filled <path> elements, one closed subpath each.
+       There is no text element, no typeface reference and no glyph
+       conversion. No winding-rule attribute is written, because neither
+       letter encloses a hole — the C's counter is an open bay, not an
+       enclosed one. The C's terminals are cut at parametric +/-30 degrees,
+       which is where 72.39 and 67.2 come from; they are load-bearing and
+       must not be rounded or re-spaced. The W's thirteen vertices DO land
+       on whole units by construction, its three counter apexes (24,45),
+       (38,45) and (31,41) among them, so nothing about the W is decided by
+       rounding at 86 px. The C's terminals carry the only fractional
+       coordinates in either letter path, and there are TWO CUTS,
+       FOUR POINTS and TWO DISTINCT VALUES, not two of anything: the upper
+       cut runs (72.39,36) to (67.2,39) and the lower one (72.39,50) to
+       (67.2,47), so 72.39 and 67.2 each appear twice (the disc's own
+       r=39.5 predates this change and is unmoved).
+       MEASURED, NOT ASSUMED. Two US-16 floors, both carrying headroom:
+       FLOOR 1 — minimum white width >= 4.0 units, measured across the
+       white at right angles to the direction it runs in, at the narrowest
+       point of any diagonal, ring or terminal. Delivered: the W's
+       diagonals 5.82 u (6 * cos(atan(7/28))), the C's ring 5.97 u, the
+       C's terminal cut 5.99 u — 45% headroom, over the 4.0 floor that the
+       W's 5.82 sets and still sets.
+       THE RING FIGURE IS 5.97 AND NOT 6.00, and the difference is in the
+       second decimal of a two-decimal figure inside a block headed MEASURED,
+       NOT ASSUMED, which is exactly the class this block exists to refuse.
+       6.00 is the thickness ON THE AXES ONLY (rx 12-6, ry 14-8). The ring is
+       the region between two CONCENTRIC, NON-SIMILAR ellipses about (62,43)
+       — inner (6,8), outer (12,14), both centres recovered from the path's
+       own endpoints — so its minimum separation is OFF-AXIS. Minimising the
+       distance from the inner curve to the outer gives 5.9669 u at inner
+       parameter 129.94 degrees, and by symmetry at 50.06, 230.06 and 310.06
+       degrees, all four of which lie on the DRAWN part of the ring (only
+       +/-30 degrees is cut away). To this block's two decimals: 5.97. It
+       does not move the floor — 5.82 is still the narrowest white in the
+       mark — and it does not move the 4.0 comparison.
+       Cross-checked on the rendered 86 px PNG by distance transform:
+       minimum white ridge 5.66 px. That figure is
+       reproducible only with its binarization stated, so it is: white is
+       every sRGB channel >= 243 (about 95% coverage), ridge points are the
+       3x3 local maxima of the distance field, width is twice the distance.
+       At a 50% binarization the same measurement reads 6.00 px, so 5.66 is
+       the conservative of the two and both clear the floor.
+       FLOOR 2 — counter aperture, measured on the shipped 86 px PNG over
+       FIVE PAIRWISE DISJOINT regions, with the same binarization as the
+       ridge figure above. It is re-runnable from those bytes by anyone with
+       one command, tools/check-icon-counters.sh, which prints the bands as
+       literal coordinates, both predicates, the per-line profile and every
+       ratio, and whose variants mode shows each of the five regions failing
+       ALONE. Three quantities, because the five regions are not one shape:
+       dmax >= 4 px (all five), nrows >= 6 (counters 1, 2, 3, 5) and
+       dthroat >= 4 px (counter 4). Delivered dmax
+       6 / 6 / 6 / 12 / 16 px, nrows 12 / 12 / 12 / — / 12.
+       The C aperture (counter 4) is a 5-column CHANNEL (x 68 to 72), not a
+       taper or a lens, so it is NOT gated on nrows: a count floor of k scan
+       lines may only be applied to a region with at least 2k of them, and
+       6-of-5 is not a strict floor but an impossible one. It is gated on
+       its narrowest interior opening instead, dthroat 8 px against a floor
+       of 4, which is the one quantity that tells a C from an O — a mouth
+       that pinches shut in the middle while staying wide at its outer end
+       still reports a large dmax. The column
+       that does not count is x=72, where the white above the upper terminal
+       is under one pixel and the background run is no longer interior.
+       nrows counts COLUMNS carrying an interior run of >= 2 px; it is not
+       the length of a run. The length quantity here is dthroat, it reads
+       8 px, and it is a different quantity — which is why counter 4 is
+       gated on it and not on a count. A future thickening of
+       the C's ring is therefore the change that breaks these floors
+       first. -->
+  <path fill="#FFFFFF" d="M 14 29 H 20 L 24 45 L 28 29 H 34 L 38 45 L 42 29 H 48 L 41 57 H 35 L 31 41 L 27 57 H 21 Z"/>
+  <path fill="#FFFFFF" d="M 72.39 36 A 12 14 0 1 0 72.39 50 L 67.2 47 A 6 8 0 1 1 67.2 39 Z"/>
+</svg>

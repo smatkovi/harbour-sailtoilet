@@ -1,0 +1,14 @@
+<RCC>
+    <qresource prefix="/fixtures">
+        <file>fixtures/valid_mixed.json</file>
+        <file>fixtures/missing_center.json</file>
+        <file>fixtures/not_an_object.json</file>
+        <file>fixtures/remark.json</file>
+        <file>fixtures/bad_types.json</file>
+        <file>fixtures/diaper.json</file>
+        <file>fixtures/out_of_box.json</file>
+        <file>fixtures/truncated.json</file>
+        <file>fixtures/no_elements.json</file>
+        <file>fixtures/elements_not_array.json</file>
+    </qresource>
+</RCC>

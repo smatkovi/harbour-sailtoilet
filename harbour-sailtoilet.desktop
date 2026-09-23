@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+# Required by Harbour for any app importing Sailfish.Silica.
+X-Nemo-Application-Type=silica-qt5
+Name=SailToilet
+Comment=Find public toilets nearby, from OpenStreetMap
+Icon=harbour-sailtoilet
+Exec=harbour-sailtoilet
+Categories=Utility;
+
+# No inbound IPC on purpose: no MimeType=, DBusActivatable= or
+# X-Maemo-Service=. Nothing may hand this app a file or URL, and it has no
+# D-Bus interface.
+
+# Exactly two Sailjail permissions:
+#   Internet  -- overpass-api.de and tile.openstreetmap.org only
+#   Location  -- position, on demand and only while in the foreground
+# Storage uses the sandbox's app-private directories and needs no entry;
+# opening a geo: URI (Qt.openUrlExternally) is in the Base set.
+[X-Sailjail]
+Permissions=Internet;Location
+OrganizationName=harbour-sailtoilet
+ApplicationName=harbour-sailtoilet
