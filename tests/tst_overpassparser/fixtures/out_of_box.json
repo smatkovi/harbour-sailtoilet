@@ -1,0 +1,54 @@
+{
+ "elements": [
+  {
+   "type": "node",
+   "id": 1,
+   "lat": 52.52,
+   "lon": 13.4,
+   "tags": {
+    "amenity": "toilets",
+    "name": "inside"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2,
+   "lat": 52.5305,
+   "lon": 13.4,
+   "tags": {
+    "amenity": "toilets",
+    "name": "just outside north, within slack"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3,
+   "lat": 53.52,
+   "lon": 13.4,
+   "tags": {
+    "amenity": "toilets",
+    "name": "one degree north"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4,
+   "lat": 52.52,
+   "lon": 14.4,
+   "tags": {
+    "amenity": "toilets",
+    "name": "one degree east"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5,
+   "lat": 52.5311,
+   "lon": 13.4,
+   "tags": {
+    "amenity": "toilets",
+    "name": "outside the slack"
+   }
+  }
+ ]
+}

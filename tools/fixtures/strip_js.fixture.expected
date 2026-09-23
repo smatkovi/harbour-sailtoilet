@@ -1,0 +1,424 @@
+# THE OUTPUT ORACLE for its .fixture sibling of the same name.
+#
+# MIT-QML-13(b2), cycle-9 re-review M4. Three sections, compared BYTE FOR
+# BYTE against what the scanner produces on this run:
+#
+#   [blank_comments]  comment text -> spaces, string literals INTACT, regex
+#                     and template literals copied VERBATIM.
+#   [blank_strings]   the same text with string CONTENT -> spaces. This is
+#                     the reading MIT-QML-11(f2)'s reporter scan does.
+#   [census]          every state and transition the scanner counts, WITH ITS
+#                     VALUE. The two output sections cannot catch a mutation
+#                     that only moves a counter -- review set cls_slash on
+#                     every '[' and neither output moved -- so the counts are
+#                     pinned with the bytes, and the fixture carries BOTH a
+#                     [...] class holding a '/' and one that does not, so the
+#                     two answers are distinguishable.
+#
+# Regenerate deliberately, never to make a red gate green: read the diff, and
+# if it is right, commit BOTH halves of the pair in the same change.
+[blank_comments]
+                                                                         
+                                                                              
+                                                                       
+                                                                       
+                                                                     
+  
+                                                       
+                                                                            
+                                                                             
+                                                                           
+                                                                 
+                                                                            
+                                                      
+  
+                                                                        
+                                                                              
+                                                                          
+                                                                              
+                                                                           
+                                                                             
+                                                                          
+                                                                          
+                                                                        
+                                                                      
+                  
+  
+                                                                            
+                                                                     
+
+                                                                           
+                                                                          
+                                                                        
+var cleaned = raw.replace(/"/g, "") + wedge
+
+                                                                          
+                                                                 
+var slashes = raw.replace(/[//]/g, "") ; var tail = tailToken
+
+                                                                           
+                                                                         
+                                                                              
+                                                                              
+                                                                             
+                                                                           
+                                                                           
+                                                                              
+                                                              
+var letters = raw.replace(/[a-z]/g, "") ; var afterPlainClass = 14
+
+                                                                         
+                                                                             
+                                                                             
+                                                                             
+                                    
+var notARegex = /
+var afterAbort = 1
+
+                                                                             
+                                                                      
+                                                                            
+                                                                             
+                                                                           
+                                                     
+if (t) /[//]/.test(t), afterIfParen = 1
+while (t) /[//]/.test(t), afterWhileParen = 2
+for (;;) /[//]/.test(t), afterForParen = 3
+
+                                                                         
+                                                                              
+                                                                              
+                                                                           
+if (t) { } /[//]/.test(t), afterBlockBrace = 4
+
+                                                                           
+                                                                             
+                                                                            
+              
+if (t) { } else return /[//]/.test(t), afterElseReturn = 5
+
+                                                                      
+                                                                             
+                                                                           
+                                                                           
+var half = Math.max(a, b) / 2, s1 = "a/b" ; var afterCallParen = 6
+
+                                                                             
+var stepUp = i++ / 2, s2 = "c/d" ; var afterIncrement = 7
+var stepDn = i-- / 2, s3 = "e/f" ; var afterDecrement = 8
+
+                                                                             
+                                                   
+var byIndex = arr[0] / 2, s4 = "g/h" ; var afterIndex = 9
+var byValue = "10" / 2, s5 = "i/j" ; var afterValue = 10
+
+                                                                             
+                                                                          
+                                                                          
+                                                       
+var tpl = `a // b "c" d`
+var afterTemplate = 11
+
+                                                                           
+                                                                         
+                                                                            
+                                                                          
+                   
+var ip = `a${ fmt("`") }b` ; var afterInterpolation = 12
+var ip2 = `a${ fmt(`n${ "//" }m`) }b` ; var afterNestedTemplate = 13
+
+                                                                             
+                                                                            
+                                                                              
+                                                    
+                                                                           
+                                                                            
+                              
+var multi = `line one // not a comment
+line two "still literal"` ; var afterMultiline = 15
+
+                                                                          
+                                                
+var s6 = 'single'                     
+var s7 = "double \" kept"                          
+
+                                                                            
+                                                                   
+                                                               
+                                                                              
+                                                                   
+                                                                          
+                                                                            
+                                                                            
+                                                        
+var shader = "
+    uniform highp float qt_Opacity;  /* not a comment: this is string body
+    void main() { gl_FragColor = vec4(1.0); }
+"
+var afterMultilineString = 16
+
+                                                                            
+                                                                            
+                                                                            
+                                                                           
+                                                                 
+var beforeLS = 1                         var afterLineSeparator = 17
+var beforePS = 1                         var afterParagraphSeparator = 18
+
+                                                                         
+                                                                            
+                                                                      
+                                                                           
+                                                                            
+        
+var byMember = o.in / 2, s8 = "k/l" ; var afterDottedKeyword = 19
+var byMember2 = o.return / 2, s9 = "m/n" ; var afterDottedKeyword2 = 20
+
+                                                                            
+                                                                              
+                                        
+var of = 4 ; var byOf = of / 2, s10 = "o/p" ; var afterOfVariable = 21
+
+                                                                        
+                                                                          
+                                                              
+                                                                               
+                                                                              
+                                                              
+if (tailToken &&
+    tailToken) /[//]/.test(tailToken), afterSplitHead = 22
+
+                                                                       
+                                                              
+                                                                      
+                                                                            
+                                                                            
+                                                                        
+                                                                            
+                                                                              
+                                                                          
+                                                                             
+                                                                           
+                                                 
+var lineCont = "abc\
+def"; var afterLineContinuation = 23
+
+                                                                        
+                                                                        
+                                                                          
+                                                                         
+var openTemplate = `never closed, and TPLCANARY is literal text from here on
+[blank_strings]
+                                                                         
+                                                                              
+                                                                       
+                                                                       
+                                                                     
+  
+                                                       
+                                                                            
+                                                                             
+                                                                           
+                                                                 
+                                                                            
+                                                      
+  
+                                                                        
+                                                                              
+                                                                          
+                                                                              
+                                                                           
+                                                                             
+                                                                          
+                                                                          
+                                                                        
+                                                                      
+                  
+  
+                                                                            
+                                                                     
+
+                                                                           
+                                                                          
+                                                                        
+var cleaned = raw.replace(/"/g, "") + wedge
+
+                                                                          
+                                                                 
+var slashes = raw.replace(/[//]/g, "") ; var tail = tailToken
+
+                                                                           
+                                                                         
+                                                                              
+                                                                              
+                                                                             
+                                                                           
+                                                                           
+                                                                              
+                                                              
+var letters = raw.replace(/[a-z]/g, "") ; var afterPlainClass = 14
+
+                                                                         
+                                                                             
+                                                                             
+                                                                             
+                                    
+var notARegex = /
+var afterAbort = 1
+
+                                                                             
+                                                                      
+                                                                            
+                                                                             
+                                                                           
+                                                     
+if (t) /[//]/.test(t), afterIfParen = 1
+while (t) /[//]/.test(t), afterWhileParen = 2
+for (;;) /[//]/.test(t), afterForParen = 3
+
+                                                                         
+                                                                              
+                                                                              
+                                                                           
+if (t) { } /[//]/.test(t), afterBlockBrace = 4
+
+                                                                           
+                                                                             
+                                                                            
+              
+if (t) { } else return /[//]/.test(t), afterElseReturn = 5
+
+                                                                      
+                                                                             
+                                                                           
+                                                                           
+var half = Math.max(a, b) / 2, s1 = "   " ; var afterCallParen = 6
+
+                                                                             
+var stepUp = i++ / 2, s2 = "   " ; var afterIncrement = 7
+var stepDn = i-- / 2, s3 = "   " ; var afterDecrement = 8
+
+                                                                             
+                                                   
+var byIndex = arr[0] / 2, s4 = "   " ; var afterIndex = 9
+var byValue = "  " / 2, s5 = "   " ; var afterValue = 10
+
+                                                                             
+                                                                          
+                                                                          
+                                                       
+var tpl = `a // b "c" d`
+var afterTemplate = 11
+
+                                                                           
+                                                                         
+                                                                            
+                                                                          
+                   
+var ip = `a${ fmt("`") }b` ; var afterInterpolation = 12
+var ip2 = `a${ fmt(`n${ "//" }m`) }b` ; var afterNestedTemplate = 13
+
+                                                                             
+                                                                            
+                                                                              
+                                                    
+                                                                           
+                                                                            
+                              
+var multi = `line one // not a comment
+line two "still literal"` ; var afterMultiline = 15
+
+                                                                          
+                                                
+var s6 = '      '                     
+var s7 = "              "                          
+
+                                                                            
+                                                                   
+                                                               
+                                                                              
+                                                                   
+                                                                          
+                                                                            
+                                                                            
+                                                        
+var shader = "
+                                                                          
+                                             
+"
+var afterMultilineString = 16
+
+                                                                            
+                                                                            
+                                                                            
+                                                                           
+                                                                 
+var beforeLS = 1                         var afterLineSeparator = 17
+var beforePS = 1                         var afterParagraphSeparator = 18
+
+                                                                         
+                                                                            
+                                                                      
+                                                                           
+                                                                            
+        
+var byMember = o.in / 2, s8 = "   " ; var afterDottedKeyword = 19
+var byMember2 = o.return / 2, s9 = "   " ; var afterDottedKeyword2 = 20
+
+                                                                            
+                                                                              
+                                        
+var of = 4 ; var byOf = of / 2, s10 = "   " ; var afterOfVariable = 21
+
+                                                                        
+                                                                          
+                                                              
+                                                                               
+                                                                              
+                                                              
+if (tailToken &&
+    tailToken) /[//]/.test(tailToken), afterSplitHead = 22
+
+                                                                       
+                                                              
+                                                                      
+                                                                            
+                                                                            
+                                                                        
+                                                                            
+                                                                              
+                                                                          
+                                                                             
+                                                                           
+                                                 
+var lineCont = "    
+   "; var afterLineContinuation = 23
+
+                                                                        
+                                                                        
+                                                                          
+                                                                         
+var openTemplate = `never closed, and TPLCANARY is literal text from here on
+[census]
+STATE-OUTSIDE	1025
+STATE-STRING-DOUBLE	15
+STATE-STRING-SINGLE	1
+STATE-LINE-COMMENT	134
+STATE-BLOCK-COMMENT	1
+EDGE-STRING-ESCAPE	2
+EDGE-STRING-CLOSED	16
+EDGE-STRING-SPANS-LINES	2
+EDGE-STRING-UNTERMINATED-AT-EOF	0
+EDGE-COMMENT-EXOTIC-TERMINATOR	2
+EDGE-COMMENT-MARKER-INSIDE-STRING	1
+EDGE-BLOCK-SPANS-LINES	0
+EDGE-BLOCK-UNTERMINATED	0
+STATE-REGEX-LITERAL	9
+STATE-TEMPLATE-LITERAL	5
+EDGE-REGEX-CHAR-CLASS	7
+EDGE-REGEX-NEWLINE-ABORTED	1
+EDGE-REGEX-AFTER-CONTROL-PAREN	4
+EDGE-DIVISION-AFTER-CALL-PAREN	1
+EDGE-DIVISION-AFTER-INCREMENT	2
+EDGE-TEMPLATE-INTERPOLATION	3
+EDGE-TEMPLATE-UNTERMINATED	1

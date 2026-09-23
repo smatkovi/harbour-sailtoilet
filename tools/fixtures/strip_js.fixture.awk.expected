@@ -1,0 +1,228 @@
+[strip]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var cleaned = raw.replace(/"/g, "") + wedge
+
+
+
+var slashes = raw.replace(/[//]/g, "") ; var tail = tailToken
+
+
+
+
+
+
+
+
+
+
+var letters = raw.replace(/[a-z]/g, "") ; var afterPlainClass = 14
+
+
+
+
+
+
+var notARegex = /
+var afterAbort = 1
+
+
+
+
+
+
+
+if (t) /[//]/.test(t), afterIfParen = 1
+while (t) /[//]/.test(t), afterWhileParen = 2
+for (;;) /[//]/.test(t), afterForParen = 3
+
+
+
+
+
+if (t) { } /[//]/.test(t), afterBlockBrace = 4
+
+
+
+
+
+if (t) { } else return /[//]/.test(t), afterElseReturn = 5
+
+
+
+
+
+var half = Math.max(a, b) / 2, s1 = "a/b" ; var afterCallParen = 6
+
+
+var stepUp = i++ / 2, s2 = "c/d" ; var afterIncrement = 7
+var stepDn = i-- / 2, s3 = "e/f" ; var afterDecrement = 8
+
+
+
+var byIndex = arr[0] / 2, s4 = "g/h" ; var afterIndex = 9
+var byValue = "10" / 2, s5 = "i/j" ; var afterValue = 10
+
+
+
+
+
+var tpl = `a // b "c" d`
+var afterTemplate = 11
+
+
+
+
+
+
+var ip = `a${ fmt("`") }b` ; var afterInterpolation = 12
+var ip2 = `a${ fmt(`n${ "//" }m`) }b` ; var afterNestedTemplate = 13
+
+
+
+
+
+
+
+
+var multi = `line one // not a comment
+line two "still literal"` ; var afterMultiline = 15
+
+
+
+var s6 = 'single'          
+var s7 = "double \" kept"  
+
+
+
+
+
+
+
+
+
+
+var shader = "
+    uniform highp float qt_Opacity;  /* not a comment: this is string body
+    void main() { gl_FragColor = vec4(1.0); }
+"
+var afterMultilineString = 16
+
+
+
+
+
+
+var beforeLS = 1  var afterLineSeparator = 17
+var beforePS = 1  var afterParagraphSeparator = 18
+
+
+
+
+
+
+
+var byMember = o.in / 2, s8 = "k/l" ; var afterDottedKeyword = 19
+var byMember2 = o.return / 2, s9 = "m/n" ; var afterDottedKeyword2 = 20
+
+
+
+
+var of = 4 ; var byOf = of / 2, s10 = "o/p" ; var afterOfVariable = 21
+
+
+
+
+
+
+
+if (tailToken &&
+    tailToken) /[//]/.test(tailToken), afterSplitHead = 22
+
+
+
+
+
+
+
+
+
+
+
+
+
+var lineCont = "abc\
+def"; var afterLineContinuation = 23
+
+
+
+
+
+var openTemplate = `never closed, and TPLCANARY is literal text from here on
+[census]
+STATE-OUTSIDE	35
+STATE-LINE-COMMENT	134
+STATE-BLOCK-COMMENT	1
+STATE-STRING	15
+STATE-CHAR	1
+STATE-RAW-STRING	0
+EDGE-STRING-CLOSE	15
+EDGE-CHAR-CLOSE	1
+EDGE-BLOCK-CLOSED-SAME-LINE	1
+EDGE-BLOCK-CLOSED-LATER-LINE	0
+EDGE-BLOCK-CODE-BEFORE-OPEN	1
+EDGE-BLOCK-CODE-AFTER-CLOSE	0
+EDGE-BLOCK-CODE-BETWEEN	0
+EDGE-BLOCK-UNTERMINATED	0
+EDGE-LITERAL-ESCAPE	1
+EDGE-LITERAL-OPAQUE-COMMENT	1
+EDGE-LITERAL-SPLICED	0
+EDGE-LITERAL-RESET-AT-EOL	0
+EDGE-LINE-COMMENT-SPLICED	0
+EDGE-RAW-CLOSED-SAME-LINE	0
+EDGE-RAW-CLOSED-LATER-LINE	0
+EDGE-RAW-OPAQUE-COMMENT	0
+STATE-REGEX-LITERAL	9
+STATE-TEMPLATE-LITERAL	5
+EDGE-REGEX-CHAR-CLASS	7
+EDGE-REGEX-NEWLINE-ABORTED	1
+EDGE-REGEX-AFTER-CONTROL-PAREN	4
+EDGE-DIVISION-AFTER-CALL-PAREN	1
+EDGE-DIVISION-AFTER-INCREMENT	2
+EDGE-TEMPLATE-INTERPOLATION	3
+EDGE-TEMPLATE-CLOSED-SAME-LINE	3
+EDGE-TEMPLATE-CLOSED-LATER-LINE	1
+EDGE-TEMPLATE-UNTERMINATED	1
+EDGE-STRING-SPANS-LINES	4
+EDGE-STRING-UNTERMINATED-AT-EOF	0
+EDGE-COMMENT-EXOTIC-TERMINATOR	2

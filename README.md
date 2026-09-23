@@ -17,7 +17,9 @@ Repository: <https://gitea.com/Linuxman/harbour-sailtoilet>
 - Filters: wheelchair, changing table, free, open now. Search radius
   500 m / 1 km / 2 km / 5 km.
 - A map, drawn as a custom slippy map over the standard OpenStreetMap
-  tile layer.
+  tile layer, with **Search here** to look around a place other than where
+  you are. In that mode distances and directions are measured from the
+  map centre, and the detail page says so.
 - An offline cache, so results you have already looked up are there
   without a network, with the age of the data always on screen.
 - A cover showing the nearest results. The cover performs **no** network
@@ -37,14 +39,17 @@ Repository: <https://gitea.com/Linuxman/harbour-sailtoilet>
   at street level when zoomed in.
 - Cached results are kept on the device for **7 days**, in app-private
   storage (mode 0700 directories, 0600 files), with fetch timestamps
-  coarsened to the hour. "Clear cache" and "Clear all data" in Settings
+  coarsened to the hour. "Clear saved results" and "Clear all data" in Settings
   remove them, immediately and completely.
 - Positioning runs only while a page has asked for it *and* the app is in
   the foreground.
+- Nothing is sent while the app is in the background, with one exception:
+  a search you started before leaving the app is allowed to finish, so the
+  cover can show its result. No new search starts in the background.
+- The last search centre is remembered so the app reopens where you left
+  it, rounded to three decimal places (about 100 m). "Clear all data"
+  removes it.
 - The full statement is on the app's About page.
-
-The residual privacy risks that cannot be engineered away are written down
-in `docs/pipeline/THREAT_MODEL.md` §8.
 
 ## Attribution and licences
 
@@ -52,41 +57,35 @@ in `docs/pipeline/THREAT_MODEL.md` §8.
 - Map data and toilet data: © OpenStreetMap contributors, available under
   the [Open Database Licence](https://www.openstreetmap.org/copyright).
 - Map tiles: the OpenStreetMap Foundation's standard tile layer, used
-  under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+  under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/):
+  visible attribution, an identifying User-Agent, the server's cache
+  headers honoured, at most two downloads at a time, nothing requested
+  while the map is moving, no prefetching or offline download, and a pause
+  whenever the tile server refuses or asks the app to wait. There is no
+  other self-imposed rate limit.
 - **App icon** (`icons/harbour-sailtoilet.svg` and the four PNGs rendered
-  from it) — **original work created for this project, 2026-09-08; both
-  figures redrawn 2026-09-15** (US-10 / US-13 / AC-9.22 / AC-12.33 /
-  MIT-PKG-05 / ADR-020). The artwork is a man/woman toilet pictogram pair
-  on a filled disc, drawn entirely from **plain SVG primitives**: one
-  `<circle>` for the disc, two `<circle>`s for the heads, **five** rounded
-  `<rect>`s for the torso and the four legs, and one `<path>` polygon for
-  the flared body of the right figure. The 2026-09-15 redraw makes both
-  figures **armless** to one rule, telling them apart by body shape
-  (straight torso vs flared body) rather than by the presence of arms, and
-  deletes the two arm `<rect>`s the left figure used to carry; every
-  remaining primitive keeps its family and its colours, and the narrowest
-  element is a leg at 5.5 units — exactly `AC-9.20`'s floor, with no
-  headroom, so nothing here may be thinned. Provenance, stated positively
-  and negatively:
-  - **No third-party artwork, clip art or icon set** was used, imported or
-    traced — not AIGA/US-DOT (public domain, and permitted had it been
-    used, but it was not), and expressly **not ISO 7001**, whose symbols
-    are ISO-copyrighted and are not licence-compatible with GPLv3.
-  - **No font** is involved: the icon contains no lettering, so there is no
-    typeface licence to track and nothing is converted from glyph outlines.
-  - The SVG carries no `<script>`, `<foreignObject>`, `<image>`, no
-    `href`/`xlink:href`, no DOCTYPE or entity declaration, no `<metadata>`,
-    no editor (`sodipodi:*`/`inkscape:*`) attributes and no absolute path.
-    It is **not installed**; only the PNGs ship.
-  - PNGs are reproducible from the SVG with `tools/render-icons.sh`
-    (`rsvg-convert -w N -h N`, N ∈ {86, 108, 128, 172}); the script strips
-    every ancillary PNG chunk, so the shipped bytes carry no
-    `tEXt`/`iTXt`/`zTXt`/`tIME`/`eXIf` — no username, export path or build
-    timestamp. `tools/render-icons.sh --check` verifies all of this.
+  from it): original work, created for this project and last changed on
+  2026-09-21. It is the word **WC** in white on a blue disc, drawn as
+  outlines authored in this repository — no typeface, clip art or icon set
+  was used, traced or imported, so there is no font or third-party artwork
+  licence to track. The SVG holds one `<circle>` and two filled `<path>`s
+  (plus a `<title>` and `<desc>`), and no script, external reference,
+  metadata or editor attributes. Only the PNGs are installed.
+  - Legibility is measured on the shipped 86 px bytes rather than assumed:
+    the five counter regions clear their aperture floors at `dmax`
+    6/6/6/12/16 px against **≥ 4 px**, and `nrows` ≥ 6 is delivered as
+    **12/12/12 rows on the three W counters and 12 on the C's bowl**. The
+    C's aperture is a 5-column channel, so a count floor of 6 would be
+    unsatisfiable on it; it is checked instead on its narrowest opening,
+    8 px against a floor of 4. White on `#123B5E` is 11.6 : 1 contrast.
+  - The PNGs were rendered with `rsvg-convert` 2.62.3 / `cairo` 1.18.4 at
+    86, 108, 128 and 172 px, keeping only the `IHDR`/`PLTE`/`IDAT`/`IEND`/
+    `tRNS` chunks, so they carry no username, path or timestamp.
+
   Licensed **GPLv3** with the rest of the application.
 - Parts of the application skeleton (`AppPaths`, `AppSettings`,
-  `ClockService`, `UnitFormatter`, the `.pro`, the spec, and
-  `tools/bump-version.sh` / `tools/check-qml-baseline.sh`) are ported from
+  `ClockService`, `UnitFormatter`, the `.pro`, the spec, `tests/run-all.sh`
+  and `tools/check-qml-baseline.sh`) are ported from
   [`harbour-sailtide`](https://gitea.com/Linuxman/harbour-sailtide) by the
   same author, which is MIT licensed. Every ported file carries an MIT
   attribution header.
@@ -101,49 +100,56 @@ sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build
 ```
 
-There is no CMake build and there will not be one: `sailfishapp.prf` exists
-in the sysroot, no sailfishapp CMake config does, and the Harbour RPM
-validator workflow is qmake-based (ADR-002).
-
-The Qt **API baseline is 5.6-compatible** even though the SDK's Qt is
-newer, because the device rejects at runtime what the host accepts at build
-time. `tools/check-qml-baseline.sh` enforces the QML half of that.
+The Qt API baseline is **Qt 5.6**, the version on the device, even though
+the SDK's Qt is newer: the device rejects at runtime what the host accepts
+at build time.
 
 ## Verifying a change
 
-```
-tools/run-host-tests.sh
-```
-
-builds and runs every `tests/tst_*/` against the **host** Qt 5 (no Sailfish
-SDK needed — the suites deliberately do not depend on `sailfishapp` or
-Silica), with `QT_QPA_PLATFORM=offscreen`, then runs the three gates:
-
-| Script | What it enforces |
-|---|---|
-| `tools/check-qml-baseline.sh` | QtQuick 2.0 / Qt 5.6 QML baseline; MIT-QML-04 forbidden constructs; MIT-QML-05 link handling |
-| `tools/check-security-gates.sh` | MIT-NET-02/-03/-08/-09, MIT-IPC-01/-02/-03, MIT-STO-04, MIT-LOG-01, MIT-PKG-01 |
-| `tools/bump-version.sh --check` | the `.pro` and the `.spec` agree on the version (MIT-PKG-04) |
-
-Individual suites:
+Every `tests/tst_*/` is a standalone qmake project that builds against the
+**host** Qt 5 — no Sailfish SDK needed. From a clone of this repository:
 
 ```
-cd tests/tst_geomath && qmake-qt5 && make && QT_QPA_PLATFORM=offscreen ./tst_geomath
+tests/run-all.sh                  # every suite
+tests/run-all.sh tst_geomath      # just these
+tests/run-all.sh --werror         # warnings are errors (CI does this)
+tests/run-all.sh --sanitize       # again under ASan + UBSan (CI does this)
 ```
+
+Suites build in place (`tests/<suite>/`), because each one checks that its
+binary sits in the tree it is testing. `tst_positionservice` needs the
+Sailfish SDK build engine, so `run-all.sh` skips it unless
+`RUN_POSITIONSERVICE=1`.
+
+`tools/check-qml-baseline.sh` holds the QML to the Qt 5.6 / QtQuick 2.0
+baseline. It resolves every QML import against the Sailfish SDK target's
+own QML metadata, so it needs the SDK installed: it looks under
+`~/SailfishOS/mersdk/targets/`, or set `SDK_QML` to the target's
+`usr/lib64/qt5/qml` directory. Without it the check fails rather than
+skipping, on purpose.
+
+### Continuous integration
+
+`.gitea/workflows/build.yml`, on a self-hosted Gitea runner:
+
+- **verify**, every push and pull request: `tests/run-all.sh --werror`,
+  `tests/run-all.sh --sanitize` and cppcheck, in an arm64 Debian container.
+- **qml-baseline**, every push and pull request: the QML baseline, on the
+  Sailfish SDK image.
+- **build**, for `v*.*.*` tags only: a version check (the `.pro`, the
+  `.spec`, the tag and the newest `rpm/harbour-sailtoilet.changes` entry
+  must agree), the RPM via `mb2`, Jolla's Harbour validator, checksums, and
+  a Gitea release whose notes are that changelog entry.
 
 ## Releasing
 
-```
-tools/bump-version.sh minor "one-line summary"
-```
-
-bumps `harbour-sailtoilet.pro` and `rpm/harbour-sailtoilet.spec` together
-and prepends a changelog entry to `rpm/harbour-sailtoilet.changes` (the SDK
-appends that file as the RPM `%changelog`). The version is compiled in as `APP_VERSION`
-and ends up in the User-Agent sent to both hosts, whose usage policies
-require an identifying User-Agent — a version that has drifted is a wrong
-identification, not a formatting nit. Record the built RPM's SHA-256 in
-`rpm/harbour-sailtoilet.changes` before publishing (MIT-PKG-04).
+The version lives in `harbour-sailtoilet.pro` (`VERSION`) and
+`rpm/harbour-sailtoilet.spec`, which must agree, and each release gets an
+entry at the top of `rpm/harbour-sailtoilet.changes` (the SDK appends that
+file as the RPM `%changelog`). The version is compiled into the app and
+sent in the User-Agent to both servers, whose usage policies require an
+identifying User-Agent. The published RPM's SHA-256 is added to its
+changelog entry.
 
 ## Translations
 
@@ -151,15 +157,20 @@ identification, not a formatting nit. Record the built RPM's SHA-256 in
 lupdate src qml -ts translations/harbour-sailtoilet.ts -locations none -no-obsolete
 ```
 
-Scan the **directories**, not the `.pro`: `lupdate harbour-sailtoilet.pro`
-only reads `SOURCES`/`HEADERS`/`FORMS`, and the QML files live in
-`DISTFILES`, so every `qsTr()` string would be silently dropped. Scanning
-only `qml/` makes the opposite mistake and drops the C++ `tr()` strings in
-`UnitFormatter` and `SearchController`.
+Scan the **directories**, not the `.pro`: the QML files are not in
+`SOURCES`, so `lupdate harbour-sailtoilet.pro` would drop every `qsTr()`
+string.
 
-## Documentation
+`translations/harbour-sailtoilet.ts` is the app's **English** text
+(`language="en"`), and it is what the phone shows for every language that
+has no translation of its own. Ordinary strings are left unfinished there,
+so the source text is used. **Plural strings (`%n`) need their singular
+and plural forms filled in and marked finished**, or the phone shows the
+source text with a literal "(s)".
 
-`docs/pipeline/` carries the requirements, architecture, ADRs and threat
-model this app was built from. Start with `ARCHITECTURE.md` §0 (platform
-baseline) and `THREAT_MODEL.md` §7 (the mitigation register — every `MIT-*`
-row is implemented, none is a TODO).
+## Repositories
+
+This repository carries the app, its build inputs and its tests. The
+maintainer's private development repository also holds the design
+documents (requirements, architecture, threat model, QA record) and the
+rest of the maintainer tooling.

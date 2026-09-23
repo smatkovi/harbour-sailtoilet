@@ -1,0 +1,84 @@
+# tools/fixtures/es_scanner_divergence.expected -- WHERE THE TWO ECMAScript
+# SCANNERS DISAGREE, DERIVED AND PINNED. Cycle-9 re-review #2.
+#
+# WHY THIS FILE EXISTS. tools/check-security-gates.sh claimed, in so many
+# words, that ONE fixture carries the ECMAScript cases for BOTH scanners "and
+# they cannot be given different cases". Three reviewers checked and the claim
+# held only for strip_js.fixture: on strip_js_eof.fixture the two read 1/0,
+# 1/0 and 0/2. The claim was not merely imprecise -- it was the sentence that
+# made nobody look, which is the same failure mode as the "cannot drift apart"
+# sentence that H-3 was hiding behind.
+#
+# SO THE AGREEMENT IS NOW MEASURED RATHER THAN ASSERTED. On every run the gate
+# takes the census section of each scanner's own committed .expected,
+# intersects the two KEY SETS BY NAME (no hand-written mapping table -- the
+# intersection is derived), compares every shared key on every fixture, and
+# requires the set of DISAGREEMENTS to equal this file exactly. A new
+# disagreement fails by name. A disagreement that CLOSES fails by name too,
+# because a scanner that quietly started agreeing is a scanner that changed.
+#
+# FORMAT: fixture <TAB> key <TAB> awk (SCAN_C_AWK) <TAB> python (_es_strip).
+# Lines beginning with '#' are commentary and are not compared.
+#
+# EACH ROW, WITH ITS REASON. None of the four is a disagreement about what
+# ECMAScript MEANS; two are unit differences and two are one deliberate
+# design difference, and all four are fail-CLOSED on the awk side.
+#
+#   STATE-OUTSIDE -- A UNIT DIFFERENCE, NOT A COUNT DIFFERENCE. awk bumps it
+#       ONCE PER LINE, on the first non-blank character of that line; python
+#       bumps it ONCE PER NON-WHITESPACE CHARACTER. 35 lines against 1025
+#       characters, and 2 against 121. Neither is wrong; they are answers to
+#       different questions and nothing in the tree said so until now.
+#
+#   EDGE-STRING-SPANS-LINES on strip_js.fixture -- THE OTHER UNIT DIFFERENCE,
+#       and the one a reviewer had to find three times before it was written
+#       down: awk counts LINES (it bumps at the end of every logical line on
+#       which a literal is still open, so a literal crossing three lines
+#       counts 3), python counts LITERALS (one bump per literal whose text
+#       contains a line terminator). 4 against 2 is TWO multi-line literals
+#       counted both ways: one spanning four lines (3 line-ends with it still
+#       open) and the LineContinuation case spanning two (1 line-end).
+#
+#   STATE-REGEX-LITERAL and EDGE-REGEX-CHAR-CLASS on strip_js_eof.fixture,
+#   and EDGE-STRING-SPANS-LINES on the same file -- ONE DESIGN DIFFERENCE
+#       WITH THREE CONSEQUENCES, and it is the reason that fixture exists.
+#       Its `var typo = "this quote closes nowhere in this file` is an
+#       unterminated literal. PYTHON HAS A VALVE: a quote that closes nowhere
+#       is not a literal at all, it is a typo, so it is emitted as an
+#       ordinary character and scanning continues -- which is why python goes
+#       on to read the regex on the next line (1/0, 1/0). AWK HAS NO VALVE
+#       AND NEEDS NONE: it carries string state to end of file and COPIES
+#       STRING BODIES VERBATIM, so the remainder of the file is emitted
+#       UNSTRIPPED -- at worst a false FAIL on a token inside a comment,
+#       never a hidden one -- and it records the fact as
+#       EDGE-STRING-UNTERMINATED-AT-EOF 1 instead of assuming it cannot
+#       happen. The two lines it carries the literal across are the 0/2.
+#       Both scanners err CLOSED here, by different routes.
+#
+# WHAT AGREES, which is the part worth having: every shared key that is NOT
+# listed below -- which is every regex-versus-division decision and every
+# template state on strip_js.fixture, by NAME: STATE-REGEX-LITERAL,
+# EDGE-REGEX-CHAR-CLASS, EDGE-REGEX-NEWLINE-ABORTED,
+# EDGE-REGEX-AFTER-CONTROL-PAREN, EDGE-DIVISION-AFTER-CALL-PAREN,
+# EDGE-DIVISION-AFTER-INCREMENT, STATE-TEMPLATE-LITERAL,
+# EDGE-TEMPLATE-INTERPOLATION, EDGE-TEMPLATE-UNTERMINATED,
+# EDGE-COMMENT-EXOTIC-TERMINATOR, STATE-LINE-COMMENT, STATE-BLOCK-COMMENT,
+# EDGE-BLOCK-UNTERMINATED, EDGE-STRING-UNTERMINATED-AT-EOF. Two independently
+# written implementations landing on the same number for every decision cycle
+# 9 found fail-open is the strongest statement about them anything in this
+# tree makes, and it is now made on every run rather than in a sentence.
+#
+# THE AGREEING VALUES ARE NOT RESTATED HERE, DELIBERATELY. They live in the
+# two .expected files and the gate compares them; writing them out a third
+# time would make this file go stale every time a case is added -- which is
+# exactly what happened to the "6 -> 7" note in strip_js.fixture, and the
+# staleness class this project keeps striking. What this file states is the
+# DISAGREEMENTS, because those are what no other artefact records. The four
+# numbers on the rows below therefore have to be here, and they are the only
+# ones that are.
+strip_js.fixture	STATE-OUTSIDE	35	1025
+strip_js.fixture	EDGE-STRING-SPANS-LINES	4	2
+strip_js_eof.fixture	STATE-OUTSIDE	2	121
+strip_js_eof.fixture	EDGE-STRING-SPANS-LINES	2	0
+strip_js_eof.fixture	STATE-REGEX-LITERAL	0	1
+strip_js_eof.fixture	EDGE-REGEX-CHAR-CLASS	0	1

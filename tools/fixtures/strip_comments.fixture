@@ -1,0 +1,100 @@
+// tools/fixtures/strip_comments.fixture -- the pinned input for
+// MIT-QML-13(b2)'s self-test of SCAN_QML_AWK (strip_comments) in
+// tools/check-qml-baseline.sh. Paired with strip_comments.fixture.expected,
+// which is compared BYTE FOR BYTE. It is deliberately NOT under qml/, so no
+// RULE scans it. Its readers are the (b2) self-test, the (b2)
+// derived-fixture census, and the MIT-QML-13(b1) invariance loop of ALL
+// THREE scanners in that script -- the shell strip_comments and the FR-27
+// and FR-32 blocks' blank_comments/blank_strings pairs -- each of which
+// counts it as a corpus member ON PURPOSE. MEASURED 2026-09-16: over qml/
+// plus src/search/SearchController.cpp, NINE of the shell scanner's ELEVEN
+// counters read ZERO, every one of them a block-comment counter. The
+// shipped half of the corpus carries no block comment AT ALL, so without
+// this file (b1) could not fail on the deletion class it exists for.
+//
+// THE SHAPE LIST IS DERIVED, NOT ENUMERATED (THREAT_MODEL v1.9.3 §7.12.2).
+// (i)-(iv) was a hand-written closed set: it pinned the shapes someone
+// thought of, and the round-2 re-review found three it had not. It is no
+// longer a list. The rule is ONE CASE PER STATE AND PER TRANSITION THE
+// SCANNER IMPLEMENTS, and the gate CHECKS the derivation rather than
+// asserting it -- it runs the scanner over this file in census mode, where
+// every state entry and every transition is counted, and FAILS BY NAME on
+// any that reads zero. A state added to the scanner without a case added
+// here is visible as a MISSING CASE, not invisible as a missing thought.
+//
+// STRIPPERCANARY: this token appears ONLY inside comments. If it survives
+// stripping, a comment explaining why an API is forbidden would trip the
+// rule that forbids it -- which is the whole reason this script strips.
+import QtQuick 2.0
+Item {
+    // SHAPE (i): live code on a line whose block comment OPENS there and
+    // closes two lines later. The sed range-delete form this project shipped
+    // once (cycle-6 G1, in the sibling script) LOST THE CODE on this line.
+    property int a: 1         /* STRIPPERCANARY opens here
+       STRIPPERCANARY continues
+    */ property int b: 2      // SHAPE (ii): live code PRECEDED on its line
+                              // by the closing */ -- the same class read
+                              // from the other end.
+    /* STRIPPERCANARY */ property int c: 3 /* STRIPPERCANARY */
+    property int d: 4         // SHAPE (iii) is the line above: live code
+                              // BETWEEN two block comments on ONE line. A
+                              // single non-repeated span substitution loses
+                              // it.
+
+    // THE RECORDED RESIDUAL, MIT-QML-13(e). strip_comments() does NOT track
+    // string literals, so the two lines below are TRUNCATED at the // inside
+    // their own literal. That is a live, bounded residual -- it can hide a
+    // match, never invent one -- and the .expected records it as BEHAVIOUR,
+    // not as correctness: a future literal-aware rewrite must show up here
+    // as a fixture change rather than as a silent change to what every rule
+    // in the script sees. It is also the reason MIT-QML-05's image-source
+    // rule is a RAW site (see the (c) enumeration in the script header).
+    property string endpoint: "https://overpass-api.de/api/interpreter"
+    property string glyph: "image://theme/icon-m-location"
+
+    // The SHAPE the US-14 / AC-13.48 indicator pins are handed -- a
+    // mode-bound visible:, a classification marker and a one-literal text:
+    // line -- deliberately NOT the shipped WORDING. The wording moves with
+    // the string (AC-13.19a) and this fixture must not be a second place it
+    // has to move; the pins derive the indicator from its GUARD, never from
+    // the literal, so nothing here needs to be the shipped words. Nothing
+    // under tools/ is in the AC-13.48 census corpus, which is qml/ only.
+    Label {
+        id: manualIndicator
+        visible: ToiletSearch.centreMode === ToiletSearch.Manual
+        text: qsTr("Fixture indicator")
+    }
+
+    // CASE EDGE-LINE-COMMENT-WINS-OVER-BLOCK: both markers on one line with
+    // the // FIRST. Everything after it is comment, INCLUDING the /*, which
+    // must not open a block state that swallows the rest of the file.
+    property int e: 5         // STRIPPERCANARY /* not an opener
+    property int f: 6         // and this line proves the state did not open
+
+    // CASE EDGE-BLOCK-WINS-OVER-LINE-COMMENT: both markers on one line with
+    // the /* FIRST, so the // is inside the block comment and the code after
+    // the */ is live again.
+    property int g: 7 /* STRIPPERCANARY // inside */ property int h: 8
+
+    // CASES FOR THE PYTHON HALF'S SCANNER (blank_comments/blank_strings in
+    // the FR-27 and FR-32 blocks), which IS literal-aware where the shell's
+    // strip_comments is not. This file is in all three invariance corpora,
+    // so its cases have to cover all three scanners; the shell scanner
+    // simply passes the three lines below through untouched, which is
+    // itself the recorded behaviour.
+    //
+    // CASE STATE-STRING-SINGLE: ECMAScript single-quoted literal.
+    property string single: 'a single-quoted literal'
+    // CASE EDGE-STRING-ESCAPE: an escaped quote does not close the literal.
+    property string escaped: "a \" b"
+    // CASE EDGE-STRING-NEWLINE-TERMINATED: an unterminated literal is a
+    // typo; the state is dropped at the newline rather than blinding the
+    // rest of the file, and the line below proves the next line is code.
+    property string unterminated: "oops
+    property int afterUnterminated: 9
+
+    /* SHAPE (iv): a block comment that is NEVER CLOSED. Everything from here
+       to end of file is comment, including the STRIPPERCANARY below, and the
+       line count must still come out unchanged.
+    property int never: 5   // STRIPPERCANARY
+}

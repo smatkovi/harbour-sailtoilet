@@ -1,0 +1,190 @@
+// tools/fixtures/strip_js.fixture -- the pinned INPUT AND OUTPUT for the
+// ECMAScript cases of MIT-QML-13(b1)(b2), cycle 9. One case per state and per
+// transition the PYTHON scanner (_es_strip, three deliberate copies in
+// tools/check-qml-baseline.sh) implements for regex literals, template
+// literals and the regex-vs-division decision, and for nothing else.
+//
+// WHY THIS IS A SECOND FILE AND NOT FOUR MORE LINES IN
+// strip_comments.fixture. That file is one half of a pair compared BYTE FOR
+// BYTE against strip_comments.fixture.expected, and the thing it pins is the
+// SHELL scanner SCAN_QML_AWK, which is deliberately NOT literal-aware: its
+// `// inside a string literal` truncation is a RECORDED residual
+// (MIT-QML-13(e)). Adding these cases there would move the pinned .expected
+// bytes without changing one thing that scanner does.
+//
+// WHAT THIS FILE CLAIMED BEFORE, AND WHY THE CLAIM WAS THE PROBLEM. Its
+// header called it "the pinned input" and NOTHING PINNED THE OUTPUT. The only
+// assertions were length and newline preservation -- TAUTOLOGICAL for the
+// regex path, because `out.append(src[i:j]); i = j` cannot change a length --
+// and "every shape name non-zero", which catches a state NEVER ENTERED and
+// cannot catch a state that is entered and does the WRONG THING. The cycle-9
+// re-review mutated scan_regex to set cls_slash on every '[' and the gate
+// stayed green; that is H1's class exactly. strip_js.fixture.expected now
+// pins BOTH stripper outputs AND the census counts, byte for byte, so a
+// scanner that changes what it reads arrives as a visible change to a
+// committed file.
+//
+// JSCANARY: this token appears only inside comments in this file. It is the
+// same canary idea strip_comments.fixture uses, for the same reason.
+
+// CASE STATE-REGEX-LITERAL. A quote INSIDE a regex literal. Before cycle 9
+// the scanner read that quote as opening a string and blanked the rest of
+// the line, which is why `wedge` below had to survive to prove it does.
+var cleaned = raw.replace(/"/g, "") + wedge
+
+// CASE EDGE-REGEX-CHAR-CLASS. A '/' inside a [...] class does NOT end the
+// literal, and the pair of them must not read as a line comment.
+var slashes = raw.replace(/[//]/g, "") ; var tail = tailToken
+
+// CASE the COMPLEMENT of the one above, and the reason it is here: a [...]
+// class that holds NO '/' must NOT be counted as one. WITH this line the
+// census reads 7 when cls_slash is computed correctly and 8 when it is set on
+// EVERY '[' -- which is precisely the mutation the cycle-9 re-review applied,
+// and with only the line above in the fixture it read the same number either
+// way and stayed GREEN. A pinned count is only an oracle if the corpus can
+// tell the two answers apart. (The numbers here were 6 and 7 when this was
+// written and went stale as cases were added; both are MEASURED, and they are
+// the reason the awk half now has its own pinned census too.)
+var letters = raw.replace(/[a-z]/g, "") ; var afterPlainClass = 14
+
+// CASE EDGE-REGEX-NEWLINE-ABORTED. A '/' in regex-start position with no
+// closing '/' on its own line. A regex literal cannot span a newline, so the
+// scanner ABANDONS the reading and re-reads the '/' as an ordinary character
+// rather than running to end of file. The line below proves the next line is
+// still code and was not swallowed.
+var notARegex = /
+var afterAbort = 1
+
+// CASE EDGE-REGEX-AFTER-CONTROL-PAREN -- THE CYCLE-9 RE-REVIEW's H1. A regex
+// literal legally follows the ')' of an `if`, `while`, `for`, `with`,
+// `switch` or `catch` HEAD. The scanner used to answer "division" for every
+// ')', never called scan_regex, and read the '//' inside the class as a line
+// comment -- so everything after it on the line was blanked. Each survivor
+// token below is the proof for its own head keyword.
+if (t) /[//]/.test(t), afterIfParen = 1
+while (t) /[//]/.test(t), afterWhileParen = 2
+for (;;) /[//]/.test(t), afterForParen = 3
+
+// CASE the '}' reading. A '}' ends a BLOCK far more often than an object
+// literal, and a statement may begin with a regex, so a '/' after one opens a
+// literal. This is the one branch of the decision that is a convention rather
+// than a derivation, and it is pinned here so that changing it is visible.
+if (t) { } /[//]/.test(t), afterBlockBrace = 4
+
+// CASE the prev_word ACCUMULATOR, H1's second trigger. The accumulator ran
+// every word since the last punctuation together, so `else return /re/` gave
+// prev_word == "elsereturn", which is in no keyword set. A word now ends at
+// whitespace.
+if (t) { } else return /[//]/.test(t), afterElseReturn = 5
+
+// CASE EDGE-DIVISION-AFTER-CALL-PAREN. The OTHER direction, and it is
+// equally fail-open: a division misread AS a regex swallows an odd number of
+// quotes, inverts string parity, and blank_strings blanks the remainder of
+// the line INCLUDING any prohibited token on it. `f(a) / 2` is a division.
+var half = Math.max(a, b) / 2, s1 = "a/b" ; var afterCallParen = 6
+
+// CASE EDGE-DIVISION-AFTER-INCREMENT. `i++ / 2` and `i-- / 2` are divisions.
+var stepUp = i++ / 2, s2 = "c/d" ; var afterIncrement = 7
+var stepDn = i-- / 2, s3 = "e/f" ; var afterDecrement = 8
+
+// CASE the index and the completed-value readings, neither of which may open
+// a regex: `a[0] / 2` and `"x" / 2` are divisions.
+var byIndex = arr[0] / 2, s4 = "g/h" ; var afterIndex = 9
+var byValue = "10" / 2, s5 = "i/j" ; var afterValue = 10
+
+// CASE STATE-TEMPLATE-LITERAL. Backticks. A `//` inside one is not a comment
+// and a quote inside one does not open a string. Qt 5.6's engine does not
+// accept template literals, which is precisely why nothing under qml/ can
+// carry this case and why it has to live in a fixture.
+var tpl = `a // b "c" d`
+var afterTemplate = 11
+
+// CASE EDGE-TEMPLATE-INTERPOLATION. ${ ... } is an EXPRESSION, not literal
+// text: its braces are matched, and a quote, a '//' or a nested template
+// inside one does not end the literal. Reading the first backtick after the
+// opener as the closer ends this literal in the middle and leaves a stray
+// quote behind it.
+var ip = `a${ fmt("`") }b` ; var afterInterpolation = 12
+var ip2 = `a${ fmt(`n${ "//" }m`) }b` ; var afterNestedTemplate = 13
+
+// CASE a template literal that SPANS LINES. The python scanner here reads it
+// as one literal; the awk scanner in tools/check-security-gates.sh -- which
+// is line-at-a-time -- carries a `tpl` state across the newline exactly as it
+// carries a C++ raw string, and counts the close as
+// EDGE-TEMPLATE-CLOSED-LATER-LINE. Both copy the body VERBATIM, so neither
+// reads the `//` on the first line as a comment and neither loses the token
+// after the closing backtick.
+var multi = `line one // not a comment
+line two "still literal"` ; var afterMultiline = 15
+
+// The ordinary forms are asked for here too rather than only in the other
+// fixture, so this file can be read on its own.
+var s6 = 'single'          /* block */
+var s7 = "double \" kept"  // line comment JSCANARY
+
+// CASE EDGE-STRING-SPANS-LINES. QML ACCEPTS A MULTI-LINE STRING LITERAL and
+// Silica writes its GLSL shaders that way (ProgressCircleBase.qml,
+// OpacityRampEffectBase.qml, ContextMenu.qml, DockedPanel.qml,
+// TimePicker.qml: 14 instances in the pinned sysroot). Reading the literal as
+// if it ended at the newline re-exposes its BODY as code -- and an
+// unterminated block-comment opener in that body then opens comment state
+// that swallows the REAL code after the literal closes. Both gates exited 0
+// on an injected `new XMLHttpRequest()` behind exactly this shape. The line
+// after the literal is the proof that it is still code.
+var shader = "
+    uniform highp float qt_Opacity;  /* not a comment: this is string body
+    void main() { gl_FragColor = vec4(1.0); }
+"
+var afterMultilineString = 16
+
+// CASE EDGE-COMMENT-EXOTIC-TERMINATOR. ECMAScript has FOUR line terminators
+// -- LF, CR, U+2028 LINE SEPARATOR and U+2029 PARAGRAPH SEPARATOR -- and Qt
+// ends a // comment at every one of them. A scanner that ends it only at LF
+// blanks code the engine EXECUTES. The two below carry a real U+2028 and a
+// real U+2029; the assignments after them are code, not comment.
+var beforeLS = 1 // comment ends here -> var afterLineSeparator = 17
+var beforePS = 1 // comment ends here -> var afterParagraphSeparator = 18
+
+// CASE a WORD REACHED THROUGH '.' IS A PROPERTY NAME, NEVER AN OPERATOR.
+// `in`, `return`, `new`, `delete` and `case` are in the regex-start keyword
+// set; as MEMBERS they are ordinary names and the '/' after them is a
+// division. Without the after-dot clause the keyword set claimed them, the
+// misread regex swallowed a quote and blank_strings blanked the rest of the
+// line.
+var byMember = o.in / 2, s8 = "k/l" ; var afterDottedKeyword = 19
+var byMember2 = o.return / 2, s9 = "m/n" ; var afterDottedKeyword2 = 20
+
+// CASE `of` IS CONTEXTUAL, NOT RESERVED, so it can be an identifier and the
+// '/' after it is a division. It is the only word that was in the keyword set
+// and could legally be a variable name.
+var of = 4 ; var byOf = of / 2, s10 = "o/p" ; var afterOfVariable = 21
+
+// CASE a CONTROL-FLOW HEAD SPLIT ACROSS LINES. The ')' that decides the
+// regex position is on a different physical line from its '('. The python
+// scanner keeps a file-global paren stack; the awk scanner in
+// tools/check-security-gates.sh used to reset its stack per logical line, lost
+// the `if`, read the regex as a division and blanked the line -- gate B only,
+// and it is why that state is now carried for ECMAScript too.
+if (tailToken &&
+    tailToken) /[//]/.test(tailToken), afterSplitHead = 22
+
+// CASE A LINE TERMINATOR THAT SURVIVES ITS OWN ESCAPE -- the backslash
+// IMMEDIATELY BEFORE the newline, which ECMAScript reads as a
+// LineContinuation. THIS CASE IS HERE BECAUSE THE FIX FOR IT HAD ZERO
+// COVERAGE (cycle-9 re-review #2). blank_strings() must blank the backslash
+// and KEEP THE NEWLINE; blanking both deletes a line and the function stops
+// being line-preserving, so every line number any rule takes out of the
+// transformed text shifts by one from here down. Reverting that fix used to
+// leave the gate at exit 0, because all three instances of the shape lived in
+// tools/fixtures/strip_c.fixture -- the SHELL scanner corpus -- and in NO
+// python corpus at all. That is the exact corpus asymmetry the previous pass
+// reported as closed. It is closed HERE, in a file all three python copies
+// read and whose output they are pinned against.
+var lineCont = "abc\
+def"; var afterLineContinuation = 23
+
+// CASE EDGE-TEMPLATE-UNTERMINATED, LAST IN THE FILE because it consumes
+// everything after it. The direction is SAFE -- template text is copied
+// VERBATIM, so it hides nothing from a prohibition rule -- but the states
+// after it are lost, so it is COUNTED rather than assumed not to happen.
+var openTemplate = `never closed, and TPLCANARY is literal text from here on

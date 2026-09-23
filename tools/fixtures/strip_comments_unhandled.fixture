@@ -1,0 +1,69 @@
+// tools/fixtures/strip_comments_unhandled.fixture -- THE OUTPUT ORACLE FOR
+// SCAN_QML_AWK's -v mode=unhandled, added in cycle-9 re-review #2 (H-1).
+//
+// WHY IT EXISTS. The cycle-9 review put the three scanners in this tree side
+// by side and the column SCAN_QML_AWK was empty was OUTPUT ORACLE. The python
+// scanners had strip_js*.expected; SCAN_C_AWK had strip_c.fixture.expected
+// for its C++ half. This scanner had strip_comments.fixture.expected for its
+// STRIP mode and NOTHING AT ALL for its unhandled mode -- so its whole
+// fail-closed tripwire, the only thing standing between this script and two
+// live fail-opens, was code nobody ran against a known answer. Both shapes it
+// was missing (a TEMPLATE LITERAL and an exotic LINE TERMINATOR) were found by
+// reviewers rather than by the gate, and neither of the two reviewers who
+// found one found the other.
+//
+// WHAT IT PINS: one case per key SCAN_QML_AWK DECLARES in ukeys(), with the
+// scanner's exact `LINE<TAB>KEY<TAB>TEXT` output pinned byte for byte in
+// strip_comments_unhandled.fixture.expected. The list is not written out in
+// the shell -- the check walks ukeys() and fails BY NAME on any declared key
+// this file does not make the scanner emit. A detector that is declared and
+// then never fires is therefore a named failure instead of a silent zero,
+// which is exactly the shape REGEX-LITERAL and LITERAL-CONTINUATION were in.
+//
+// THIS FILE IS IN NO CORPUS, AND THAT IS NOW ASSERTED RATHER THAN STATED. It
+// carries the shapes the tripwire fails closed on, deliberately and in
+// quantity, so any corpus that read it would fail its own gate on its own test
+// data. BOTH b1_corpus() definitions now test their own membership and FAIL BY
+// NAME: one word widening a corpus is cycle-9's H-3, and it would land here.
+
+// ---- LITERAL-CONTINUATION: a line ending in an ODD number of backslashes.
+// ECMAScript continues a STRING literal across such a newline; this scanner
+// has no continuation state, so the next line is read as code and truncated
+// at a // that is inside the literal.
+var cont = "abc\
+def // this text is INSIDE the literal"; var afterContinuation = 1
+
+// The EVEN case, which is NOT a continuation and must NOT be reported: the
+// line below ENDS in two backslashes, which ECMAScript reads as one escaped
+// backslash and not as a continuation. A fixture that only carries positives
+// cannot tell a detector that is right from one that says yes to everything.
+var evenBackslashes = "a" + "\\\\"; var tail = 0 \\
+
+// ---- REGEX-LITERAL: a /re/ in value position. A /* or a // inside one would
+// open comment state and blank the rest of the file.
+var slashes = raw.replace(/[//]/g, "") ; var afterRegex = 2
+
+// TWO DIVISIONS, which must NOT be reported although the line carries two
+// unescaped slashes: the detector requires the FIRST one to sit in VALUE
+// position, and here it follows an identifier.
+var ratio = a / b / c
+
+// ---- TEMPLATE-LITERAL: a backtick surviving into the stripped text. Its
+// body is read as code here, so the /* below would open block-comment state
+// and swallow every live line after it.
+var tpl = `a /* b`; var afterTemplate = 3
+
+// A backtick inside a COMMENT is `not` a template literal and must NOT be
+// reported -- this tree writes markdown backticks in comments throughout, and
+// a detector that fired on them would fail the gate on 50+ shipped lines.
+
+// ---- EXOTIC-LINE-TERMINATOR: ECMAScript has FOUR line terminators and this
+// scanner knows one. The QML engine ENDS a // comment at each of the three
+// below; this scanner blanks to the end of the awk record, taking live code
+// with it.
+// U+2028 LINE SEPARATOR follows this word:  var afterLineSeparator = 4
+// U+2029 PARAGRAPH SEPARATOR follows this word:  var afterParagraphSeparator = 5
+// CR follows this word: var afterCarriageReturn = 6
+
+// A plain comment with no exotic terminator, which must NOT be reported.
+var afterPlainComment = 7

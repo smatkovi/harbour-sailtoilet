@@ -1,0 +1,44 @@
+{
+ "elements": [
+  {
+   "type": "way",
+   "id": 1,
+   "tags": {
+    "amenity": "toilets",
+    "name": "A"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 2,
+   "tags": {
+    "amenity": "toilets",
+    "name": "B"
+   }
+  },
+  {
+   "type": "way",
+   "id": 3,
+   "center": [
+    52.5,
+    13.4
+   ],
+   "tags": {
+    "amenity": "toilets",
+    "name": "C"
+   }
+  },
+  {
+   "type": "way",
+   "id": 4,
+   "center": {
+    "lat": 52.52,
+    "lon": 13.405
+   },
+   "tags": {
+    "amenity": "toilets",
+    "name": "D"
+   }
+  }
+ ]
+}

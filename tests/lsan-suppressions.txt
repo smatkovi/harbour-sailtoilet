@@ -1,0 +1,9 @@
+# LeakSanitizer suppressions for tests/run-all.sh --sanitize.
+# Qt's offscreen platform plugin leaks its QScreen/QPlatformCursor at exit on
+# some Qt builds. Matched by Qt symbol names only, so nothing in src/ can match.
+leak:libqoffscreen
+leak:QGuiApplicationPrivate::createPlatformIntegration
+# GLib's own allocations behind Qt's glib event dispatcher (thread-local main
+# contexts), reported with no application frame at all. Seen on Arch's
+# x86_64 Qt 5.15.19 in tst_tileloader.
+leak:libglib-2.0.so

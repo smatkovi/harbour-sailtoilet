@@ -1,0 +1,20 @@
+// tools/fixtures/strip_js_eof.fixture -- THE SECOND ECMAScript fixture, and
+// the reason there are two is mechanical, not organisational.
+//
+// A "runs to END OF FILE" case ENDS ITS FILE. strip_js.fixture ends with an
+// unterminated TEMPLATE literal, which consumes everything after it, so an
+// unterminated STRING case cannot also live there: whichever came second
+// would sit inside the first and never be reached. Two to-EOF states need two
+// files. Both are read by the three python (b1) loops, by the (b2) output
+// oracle and by the shell scanner corpus in tools/check-security-gates.sh.
+//
+// CASE EDGE-STRING-UNTERMINATED-AT-EOF, and it is THE VALVE, not a curiosity.
+// A string literal may cross line terminators (see strip_js.fixture), so
+// without a stopping rule one stray quote would put the whole rest of the file
+// inside a literal and blank it -- which is how a stripper blinds a file. The
+// rule: a quote that closes NOWHERE is not a literal at all, it is a typo; it
+// is emitted as an ordinary character and scanning continues. The line below
+// is the proof that scanning DID continue.
+var beforeTypo = 1
+var typo = "this quote closes nowhere in this file
+var afterUnterminatedString = 2 ; var stillScanned = raw.replace(/[//]/g, ) + wedge

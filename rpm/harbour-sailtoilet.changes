@@ -1,0 +1,125 @@
+* Wed Sep 23 2026 Linuxman <linuxtoxa@proton.me> - 1.8.7-1
+- Fixed: on a toilet's details after "Search here", the distance from you
+  now keeps updating as you walk.
+- Fixed: "Clear all data" now also removes a damaged database the app had
+  set aside, even when storage could not be opened.
+
+* Wed Sep 23 2026 Linuxman <linuxtoxa@proton.me> - 1.8.6-1
+- Added: after "Search here", a toilet's details show the distance and
+  direction from you first, and from the map centre below it.
+- Changed: a search that is still running when you leave the app now
+  finishes in the background, and the cover shows the result. Nothing new
+  is started while the app is in the background.
+
+* Wed Sep 23 2026 Linuxman <linuxtoxa@proton.me> - 1.8.5-1
+- Fixed: leaving the app during a search no longer leaves it stuck on
+  "Searching…".
+- Fixed: a search that finished after "Clear all data" could bring the
+  cleared results back.
+- Fixed: clearing old saved results could empty a newer area that overlaps
+  it.
+- Fixed: changing the search radius now reuses saved results and honours
+  any wait the server asked for, instead of always searching again.
+- Fixed: one map tile loading no longer resets the pause after the tile
+  server refuses requests.
+- Fixed: a toilet's details say when distances are measured from the map
+  centre rather than from you.
+- Fixed: searches close to the far north or south of the map are no longer
+  refused.
+- Fixed: counts now read "1 saved result", "3 filters active", "Retry in 1
+  minute" and "1 day ago" instead of "result(s)" and similar.
+- Improved: the remembered search position is written to storage only when
+  it changes; very large result sets are saved reliably.
+
+* Tue Sep 22 2026 Linuxman <linuxtoxa@proton.me> - 1.8.4-1
+- Changed: the map loads at full speed however much you pan. The app's
+  own limit on map tile requests, and its "map is loading slowly" message,
+  are removed. The OpenStreetMap tile policy sets no request rate; the
+  app still downloads at most two tiles at a time, nothing while the map
+  is moving, and pauses whenever the tile server asks it to.
+
+* Tue Sep 22 2026 Linuxman <linuxtoxa@proton.me> - 1.8.3-1
+- Fixed: after panning around the map for a while, tiles arrived one at a
+  time. The app's tile limit now recovers while you are not panning.
+
+* Tue Sep 22 2026 Linuxman <linuxtoxa@proton.me> - 1.8.2-1
+- Changed: when a manual search is not needed because recent results for
+  the area are already saved, the map says so and how to search again
+  anyway ("Pull down and tap Refresh").
+
+* Mon Sep 21 2026 Linuxman <linuxtoxa@proton.me> - 1.8.1-1
+- Fixed: the "WC" in the app icon is now centred on its disc.
+
+* Mon Sep 21 2026 Linuxman <linuxtoxa@proton.me> - 1.8.0-1
+- Changed: new app icon, the letters "WC" in white on a blue disc.
+
+* Thu Sep 17 2026 Linuxman <linuxtoxa@proton.me> - 1.7.0-1
+- Fixed: the map no longer says tiles are unavailable when they are only
+  being slowed down.
+- Fixed: "No connection" stays on screen until the connection is actually
+  back, and then goes away by itself.
+- Changed: while a search runs, the map says "Searching…".
+- Fixed: the "© OpenStreetMap contributors" badge on the map can be tapped
+  to open the copyright page.
+- Changed: the map no longer downloads tiles around the visible area in
+  advance.
+
+* Wed Sep 16 2026 Linuxman <linuxtoxa@proton.me> - 1.6.0-1
+- Fixed: "No connection" stayed on screen after the connection was back.
+- Fixed: failed tile downloads were counted against the app's tile limit.
+- Fixed: the map and the cover said there was nothing to show while
+  results were still loading.
+- Fixed: the notice that saved results had been reset was never shown.
+
+* Wed Sep 16 2026 Linuxman <linuxtoxa@proton.me> - 1.5.0-1
+- Fixed: a failed search on the map, or after changing "Search within" in
+  Settings, now says what went wrong and how long to wait.
+- Fixed: the wait before retrying now counts down, and the app respects
+  the full pause a server asks for.
+- Changed: the map says "Not searched yet" when it has not searched, and
+  labels a search at a chosen place "Map centre search".
+- Changed: tapping "Search here" after only a small pan no longer searches
+  again when the area's results are already saved.
+
+* Tue Sep 15 2026 Linuxman <linuxtoxa@proton.me> - 1.4.0-1
+- Fixed: the cover was blank when the app was minimised.
+- Fixed: "Dismiss" did nothing on the saved-results note, and dismissing a
+  note could silence it for good.
+- Fixed: the map could stop loading tiles for the rest of the session.
+- Changed: the app honours a tile server's request to wait before asking
+  again.
+- Changed: the app icon's figures are redrawn to one consistent style.
+
+* Wed Sep 09 2026 Linuxman <linuxtoxa@proton.me> - 1.3.0-1
+- Fixed: on phones with a camera cutout, map controls were hidden behind
+  it.
+- Changed: the map has one "my position" control instead of two, and a
+  label at the top says whether it follows you or a place you chose.
+- Added: the cover shows details of the nearest toilet, such as fee and
+  step-free access.
+- Changed: a distance worked out from a coarse position fix is marked
+  "≈".
+
+* Tue Sep 08 2026 Linuxman <linuxtoxa@proton.me> - 1.2.0-1
+- Fixed: the map had no visible way to search, and no way back to your own
+  position after searching elsewhere.
+- Changed: "Search here" is greyed out while a search is running.
+- Fixed: the About page now shows the version number.
+
+* Tue Sep 08 2026 Linuxman <linuxtoxa@proton.me> - 1.1.0-1
+- Fixed: the app found no toilets at all.
+- Fixed: the app could say "No toilets within …" without having searched.
+- Fixed: the buttons on empty screens, such as "Widen to …", did nothing.
+- Changed: all filters are in one place, under Settings.
+- Changed: new app icon, a man/woman toilet pictogram.
+- Added: an optional diagnostic mode (SAILTOILET_DIAG=1) for bug reports;
+  it prints no location.
+
+* Mon Sep 07 2026 Linuxman <linuxtoxa@proton.me> - 1.0.0-1
+- Initial release: nearby public toilets from OpenStreetMap, with
+  distance, direction, fee, step-free access, changing table and
+  opening hours; a map; filters; an offline cache of recent results; and
+  a cover showing the nearest toilets.
+- Privacy: no account, no telemetry. Searches send only an area rounded to
+  about a kilometre, never your exact position. Permissions: Internet and
+  Location.

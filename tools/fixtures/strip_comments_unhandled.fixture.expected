@@ -1,0 +1,6 @@
+33	LITERAL-CONTINUATION	var cont = "abc\
+44	REGEX-LITERAL	var slashes = raw.replace(/[//]/g, "") ; var afterRegex = 2
+54	TEMPLATE-LITERAL	var tpl = `a /* b`; var afterTemplate = 3
+64	EXOTIC-LINE-TERMINATOR	// U+2028 LINE SEPARATOR follows this word:  var afterLineSeparator = 4
+65	EXOTIC-LINE-TERMINATOR	// U+2029 PARAGRAPH SEPARATOR follows this word:  var afterParagraphSeparator = 5
+66	EXOTIC-LINE-TERMINATOR	// CR follows this word: var afterCarriageReturn = 6

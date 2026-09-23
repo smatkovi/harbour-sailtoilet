@@ -1,0 +1,11 @@
+[
+ {
+  "type": "node",
+  "id": 1,
+  "lat": 52.5,
+  "lon": 13.4,
+  "tags": {
+   "amenity": "toilets"
+  }
+ }
+]
