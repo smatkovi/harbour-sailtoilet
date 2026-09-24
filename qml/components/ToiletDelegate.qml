@@ -55,13 +55,11 @@ ListItem {
             Label {
                 id: distanceLabel
 
+                // Natural width, anchored right: distances line up on their
+                // right edge and are never cut. The name gives way instead.
                 anchors.right: parent.right
-                // Fixed width, so distances line up down the list and a long
-                // name can never push the distance off the row.
-                width: Theme.itemSizeSmall
                 horizontalAlignment: Text.AlignRight
                 textFormat: Text.PlainText
-                truncationMode: TruncationMode.Fade
                 color: root.highlighted ? Theme.highlightColor : Theme.primaryColor
                 // formatVersion is read so every distance re-evaluates when
                 // the user switches metric/imperial.
