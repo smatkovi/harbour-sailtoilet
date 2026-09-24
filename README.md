@@ -24,7 +24,8 @@ Repository: <https://gitea.com/Linuxman/harbour-sailtoilet>
 - A distance-sorted list of public toilets around you, with bearing,
   fee, wheelchair access, changing table and open-now indicators.
 - A detail page with the raw `opening_hours` string, the OSM element type
-  and id, the cache date, an "open in maps" hand-off (`geo:` URI) and a
+  and id, the cache date, an "open in map app" hand-off (`geo:` URI, for
+  maps apps that accept locations, such as Pure Maps from Chum) and a
   copy-coordinates action.
 - Filters: wheelchair, changing table, free, open now. Search radius
   500 m / 1 km / 2 km / 5 km.
@@ -49,6 +50,8 @@ Repository: <https://gitea.com/Linuxman/harbour-sailtoilet>
 - Viewing the map sends the tiles you look at to
   `tile.openstreetmap.org`, which does reveal the area you are looking at
   at street level when zoomed in.
+- Tapping the © OpenStreetMap badge opens the copyright page in your
+  browser. The app itself never contacts openstreetmap.org.
 - Cached results are kept on the device for **7 days**, in app-private
   storage (mode 0700 directories, 0600 files), with fetch timestamps
   coarsened to the hour. "Clear saved results" and "Clear all data" in Settings

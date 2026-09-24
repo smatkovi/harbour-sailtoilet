@@ -66,14 +66,11 @@ Page {
         }
     }
 
-    function openInMaps() {
-        if (!haveRecord)
-            return
-        // The only possible argument is UnitFormatter.geoUri()'s output,
-        // which is numeric-only and empty unless both coordinates are valid.
-        // Nothing derived from a tag can reach a URL.
-        var uri = UnitFormatter.geoUri(record.lat, record.lon)
-        if (uri === "")
+    // The one hand-off point of this page. The only possible argument is
+    // UnitFormatter.geoUri() output: numeric-only, empty unless both
+    // coordinates are valid. Nothing derived from a tag can reach a URL.
+    function openLocation(uri) {
+        if (!haveRecord || uri === "")
             return
         if (!Qt.openUrlExternally(uri)) {
             // No handler: copy instead and say so, without leaving the page.
@@ -140,15 +137,16 @@ Page {
         clip: true
 
         PullDownMenu {
+            // geo: needs an app that registers for it (e.g. Pure Maps from
+            // Chum; the Store build does not), and SailfishOS reports a
+            // missing handler itself, after openUrlExternally has returned
+            // true. Copy coordinates is the item that always works.
             MenuItem {
-                // Disabled when geoUri() cannot produce a URI.
                 enabled: page.haveRecord
                          && UnitFormatter.geoUri(page.record.lat, page.record.lon) !== ""
-                text: qsTr("Open in maps")
-                onClicked: page.openInMaps()
+                text: qsTr("Open in map app")
+                onClicked: page.openLocation(UnitFormatter.geoUri(page.record.lat, page.record.lon))
             }
-            // Always offered as a sibling: on Sailfish openUrlExternally can
-            // return true with nothing registered.
             MenuItem {
                 enabled: page.haveRecord
                 text: qsTr("Copy coordinates")

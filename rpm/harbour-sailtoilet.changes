@@ -1,3 +1,10 @@
+* Thu Sep 24 2026 Linuxman <linuxtoxa@proton.me> - 1.8.8-1
+- Fixed: distances of three or more digits in the list were cut off at the
+  left.
+- Changed: "Open in maps" is now "Open in map app". It needs a maps app that
+  accepts locations, such as Pure Maps from Chum (the Jolla Store version
+  does not); "Copy coordinates" always works.
+
 * Wed Sep 23 2026 Linuxman <linuxtoxa@proton.me> - 1.8.7-1
 - Fixed: on a toilet's details after "Search here", the distance from you
   now keeps updating as you walk.

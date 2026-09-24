@@ -208,10 +208,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open in maps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Copy coordinates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -367,6 +363,10 @@
     </message>
     <message>
         <source>Distance from you is from the last known position.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open in map app</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
