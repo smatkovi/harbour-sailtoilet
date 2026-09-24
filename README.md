@@ -132,11 +132,15 @@ skipping, on purpose.
 
 `.gitea/workflows/build.yml`, on a self-hosted Gitea runner:
 
-- **verify**, every push and pull request: `tests/run-all.sh --werror`,
+Changes reach `main` through pull requests, and the tests run once, on the
+pull request:
+
+- **verify**, every pull request: `tests/run-all.sh --werror`,
   `tests/run-all.sh --sanitize` and cppcheck, in an arm64 Debian container.
-- **qml-baseline**, every push and pull request: the QML baseline, on the
-  Sailfish SDK image.
-- **build**, for `v*.*.*` tags only: a version check (the `.pro`, the
+- **qml-baseline**, every pull request: the QML baseline, on the Sailfish
+  SDK image.
+- **build**, for `v*.*.*` tags only (it does not re-run the tests; the
+  tagged commit passed them in its pull request): a version check (the `.pro`, the
   `.spec`, the tag and the newest `rpm/harbour-sailtoilet.changes` entry
   must agree), the RPM via `mb2`, Jolla's Harbour validator, checksums, and
   a Gitea release whose notes are that changelog entry.

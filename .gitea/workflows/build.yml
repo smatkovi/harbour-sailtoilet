@@ -2,25 +2,31 @@ name: Verify, build and release
 
 # Adapted from harbour-sailtide's workflow (same author, same runner).
 #
-#   verify        every push and pull request. Native arm64 Debian with host
-#                 Qt 5: the host test suites (warnings as errors, then again
-#                 under ASan + UBSan) and cppcheck.
+# Tests run ONCE per change, on its pull request: main only changes through
+# pull requests, so re-running them on the merge push (and again on the tag)
+# would test the same code twice. The private mirror, which is pushed to
+# directly, therefore runs no CI of its own.
 #
-#   qml-baseline  every push and pull request, on the Sailfish SDK image.
-#                 tools/check-qml-baseline.sh resolves every QML import
-#                 against the SDK target's own QML metadata and FAILS (by
-#                 design, it never skips) when that metadata is missing, so
-#                 it cannot run in the Debian container.
+#   verify        every pull request (and workflow_dispatch). Native arm64
+#                 Debian with host Qt 5: the host test suites (warnings as
+#                 errors, then again under ASan + UBSan) and cppcheck.
 #
-#   build         tags (v*.*.*) and workflow_dispatch only. The RELEASE build:
-#                 RPM via mb2, Jolla's Harbour validator, checksums, and a
-#                 Gitea release with the RPM attached. Push the tag once
-#                 on-device QA has passed; the tag must equal
-#                 harbour-sailtoilet.pro VERSION prefixed with "v".
+#   qml-baseline  every pull request (and workflow_dispatch), on the
+#                 Sailfish SDK image. tools/check-qml-baseline.sh resolves
+#                 every QML import against the SDK target's own QML
+#                 metadata and fails (by design, it never skips) when that
+#                 metadata is missing, so it cannot run in the Debian
+#                 container.
+#
+#   build         tags (v*.*.*) and workflow_dispatch only. The RELEASE
+#                 build: RPM via mb2, Jolla's Harbour validator, checksums,
+#                 and a Gitea release with the RPM attached. Push the tag
+#                 once on-device QA has passed; the tag must equal
+#                 harbour-sailtoilet.pro VERSION prefixed with "v". It does
+#                 not re-run verify: the tagged commit passed it in its pull
+#                 request.
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*.*.*'
   pull_request:
@@ -33,6 +39,7 @@ jobs:
     # where the device has Qt 5.6; the suites test C++ logic, and the Qt 5.6
     # API surface is covered by qml-baseline (QML) and by the maintainer's
     # tools/check-qt56-syntax.sh (C++, private repository).
+    if: github.event_name != 'push'
     runs-on: sailfish-5.2
     container:
       image: docker.io/library/debian:13-slim
@@ -121,6 +128,7 @@ jobs:
     # No container override: the runner label's default image is the
     # Sailfish Platform SDK, which carries the build targets and their QML
     # metadata (the import-resolvability check reads it).
+    if: github.event_name != 'push'
     runs-on: sailfish-5.2
     timeout-minutes: 20
     env:
@@ -158,7 +166,6 @@ jobs:
   build:
     # Release build only -- see the trigger note at the top of the file.
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
-    needs: [verify, qml-baseline]
     runs-on: sailfish-5.2
     timeout-minutes: 60
     env:
