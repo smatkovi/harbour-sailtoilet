@@ -3,6 +3,8 @@
   now keeps updating as you walk.
 - Fixed: "Clear all data" now also removes a damaged database the app had
   set aside, even when storage could not be opened.
+- RPM SHA-256: f0ce53ac239480b6f66642d9f2f6708a27a08ded89669919a6fd780bf41bed98
+  harbour-sailtoilet-1.8.7-1.aarch64.rpm
 
 * Wed Sep 23 2026 Linuxman <linuxtoxa@proton.me> - 1.8.6-1
 - Added: after "Search here", a toilet's details show the distance and
