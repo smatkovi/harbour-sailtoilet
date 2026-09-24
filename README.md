@@ -1,5 +1,17 @@
 # SailToilet
 
+<!-- Badges. "release build" and "Harbour validator" are written by
+     tools/record-release.sh after a tag's CI build passes; "tested on" and
+     "SailfishOS" record the last on-device QA. -->
+[![Release](https://img.shields.io/gitea/v/release/Linuxman/harbour-sailtoilet?gitea_url=https%3A%2F%2Fgitea.com&label=release)](https://gitea.com/Linuxman/harbour-sailtoilet/releases)
+[![Release build](https://img.shields.io/badge/release_build-v1.8.7_passing-brightgreen)](https://gitea.com/Linuxman/harbour-sailtoilet/actions)
+[![Harbour validator](https://img.shields.io/badge/Harbour_validator-v1.8.7_passed-brightgreen)](https://gitea.com/Linuxman/harbour-sailtoilet/actions)
+[![Tests](https://img.shields.io/badge/tests-26_suites_%C2%B7_ASan%2BUBSan-brightgreen)](tests/run-all.sh)
+![Tested on](https://img.shields.io/badge/tested_on-Jolla_Phone_2026-0a7ea4)
+![SailfishOS](https://img.shields.io/badge/SailfishOS-5.2.0.17_%28tested%29-0a7ea4)
+![Architecture](https://img.shields.io/badge/arch-aarch64-555)
+[![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+
 **Find public toilets nearby, from OpenStreetMap.** A native SailfishOS
 (Silica) application. Package name `harbour-sailtoilet`.
 
