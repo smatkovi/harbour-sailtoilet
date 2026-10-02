@@ -11,6 +11,7 @@
 ![SailfishOS](https://img.shields.io/badge/SailfishOS-5.2.0.17_%28tested%29-0a7ea4)
 ![Architecture](https://img.shields.io/badge/arch-aarch64-555)
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15166/badge)](https://www.bestpractices.dev/projects/15166)
 
 **Find public toilets nearby, from OpenStreetMap.** A native SailfishOS
 (Silica) application. Package name `harbour-sailtoilet`.
