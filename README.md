@@ -187,9 +187,26 @@ so the source text is used. **Plural strings (`%n`) need their singular
 and plural forms filled in and marked finished**, or the phone shows the
 source text with a literal "(s)".
 
+## Contributing and reporting problems
+
+Bugs and patches: see [CONTRIBUTING.md](CONTRIBUTING.md), which also lists the
+constraints a change has to respect — the Qt 5.6 API baseline, Harbour
+policy, the single hardened network stack and the QML call surface. Reports
+from devices other than the one above are especially welcome.
+
+Security problems go to the address in [SECURITY.md](SECURITY.md) rather than
+to the issue tracker. That file also sets out what the app does and does not
+send over the network, and why there is no credential in it to steal.
+
 ## Repositories
 
 This repository carries the app, its build inputs and its tests. The
 maintainer's private development repository also holds the design
 documents (requirements, architecture, threat model, QA record) and the
 rest of the maintainer tooling.
+
+Source comments and test messages cite those documents in shorthand —
+`MIT-` for a mitigation, `T-` for a threat, `AR-` for an accepted risk,
+`ADR-` for an architecture decision, `AC-` for an acceptance criterion,
+`BUG-` for a tracked defect. Each comment is written to stand on its own: it says
+what the constraint is and why, not merely which document to go and read.
