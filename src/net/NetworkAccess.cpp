@@ -32,15 +32,15 @@ NetworkAccess::NetworkAccess(const QString &userAgent, const QString &tileCacheD
     // is a member, so the jar dies with this object without a double delete.
     m_nam.setCookieJar(m_cookieJar);
 
-    // TLS 1.2 floor (TlsV1_2OrLater needs Qt 5.12). VerifyPeer is Qt's
-    // default but is set explicitly so a changed default cannot weaken it.
-    // No custom CA: the system store is the only trust anchor.
+    // TLS 1.2 floor, no ceiling. TlsV1_2OrLater exists since Qt 5.5; on the
+    // device's Qt 5.6 (built against OpenSSL 1.1+) it uses the version-
+    // flexible method, so TLS 1.3 is negotiated where the server wants it.
+    // QSsl::TlsV1_2 would pin exactly 1.2, and overpass-api.de accepts only
+    // TLS 1.3. VerifyPeer is Qt's default but is set explicitly so a changed
+    // default cannot weaken it. No custom CA: the system store is the only
+    // trust anchor.
     QSslConfiguration cfg = QSslConfiguration::defaultConfiguration();
-#if QT_VERSION >= QT_VERSION_CHECK(5, 12, 0)
     cfg.setProtocol(QSsl::TlsV1_2OrLater);
-#else
-    cfg.setProtocol(QSsl::TlsV1_2);
-#endif
     cfg.setPeerVerifyMode(QSslSocket::VerifyPeer);
     QSslConfiguration::setDefaultConfiguration(cfg);
 
