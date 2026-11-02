@@ -32,7 +32,10 @@ inline QString fmt(double v)
 
 qint64 OverpassQuery::maxResponseBytes() { return 2LL * 1024LL * 1024LL; }
 
-int OverpassQuery::timeoutMs() { return 30000; }
+// The [timeout:25] in the query bounds only how long the server runs it.
+// A busy overpass-api.de first holds the request in a queue, so a small
+// query can take well over 30 s end to end (38 s measured, ADR-065).
+int OverpassQuery::timeoutMs() { return 60000; }
 
 QString OverpassQuery::build(const BBox &box)
 {

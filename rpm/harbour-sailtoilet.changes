@@ -1,3 +1,9 @@
+* Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.10-1
+- Fixed: searches gave up with "The map data server is busy" while the
+  search server (overpass-api.de) was overloaded. When busy, the server now
+  queues a search before answering, so the app waits up to 60 seconds for
+  an answer instead of 30.
+
 * Sun Oct 18 2026 Linuxman <linuxtoxa@proton.me> - 1.8.9-1
 - Fixed: searches failed with "Secure connection failed" since the search
   server (overpass-api.de) started accepting only TLS 1.3. The app now
