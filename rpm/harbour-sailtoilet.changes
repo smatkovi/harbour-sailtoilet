@@ -2,6 +2,8 @@
 - Fixed: "Clear saved results" and "Clear all data" broke the Settings
   page: the countdown landed at the bottom edge, rows below it vanished and
   the page could not scroll. The countdown now shows on the row you tapped.
+- RPM SHA-256: 0e2d695856d62c2d5ce5e8da92c734246eff8425f2ab71e2976ca776ce7f982f
+  harbour-sailtoilet-1.8.11-1.aarch64.rpm
 
 * Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.10-1
 - Fixed: searches gave up with "The map data server is busy" while the
