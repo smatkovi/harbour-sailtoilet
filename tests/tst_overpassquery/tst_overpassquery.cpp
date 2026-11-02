@@ -21,6 +21,7 @@ private slots:
     void invalidBoxesProduceNothing();
     void formBodyIsUrlEncodedAndRoundTrips();
     void boxStraddlingThePolarLimitIsClampedNotRejected();
+    void clientCeilingsArePinned();
 
 private:
     static BBox berlinBox() { return BBox(52.51500, 13.39500, 52.52500, 13.41500); }
@@ -113,6 +114,15 @@ void TstOverpassQuery::boxStraddlingThePolarLimitIsClampedNotRejected()
 
     const QString s = OverpassQuery::build(BBox(-85.05000, 13.0, -84.95000, 13.1));
     QVERIFY(s.contains(QStringLiteral("(-85.00000,13.00000,-84.95000,13.10000)")));
+}
+
+void TstOverpassQuery::clientCeilingsArePinned()
+{
+    // MIT-NET-06 / MIT-NET-05. The deadline is 60 s because a busy server
+    // queues before it answers (ADR-065); raising either number weakens a
+    // mitigation and needs a decision, not a silent edit.
+    QCOMPARE(OverpassQuery::timeoutMs(), 60000);
+    QCOMPARE(OverpassQuery::maxResponseBytes(), qint64(2 * 1024 * 1024));
 }
 
 QTEST_APPLESS_MAIN(TstOverpassQuery)
