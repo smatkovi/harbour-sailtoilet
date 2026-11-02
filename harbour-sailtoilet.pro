@@ -10,7 +10,7 @@ TARGET = harbour-sailtoilet
 # The single source of the app version; rpm/harbour-sailtoilet.spec must
 # agree (tools/bump-version.sh moves both, --check detects drift). It ends
 # up in the User-Agent sent to overpass-api.de and tile.openstreetmap.org.
-VERSION = 1.8.10
+VERSION = 1.8.11
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 
 CONFIG += sailfishapp sailfishapp_i18n c++11

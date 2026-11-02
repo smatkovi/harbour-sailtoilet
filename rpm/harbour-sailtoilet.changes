@@ -1,3 +1,8 @@
+* Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.11-1
+- Fixed: "Clear saved results" and "Clear all data" broke the Settings
+  page: the countdown landed at the bottom edge, rows below it vanished and
+  the page could not scroll. The countdown now shows on the row you tapped.
+
 * Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.10-1
 - Fixed: searches gave up with "The map data server is busy" while the
   search server (overpass-api.de) was overloaded. When busy, the server now

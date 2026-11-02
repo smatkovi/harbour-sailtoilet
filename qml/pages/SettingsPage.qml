@@ -5,15 +5,16 @@ import harbour.sailtoilet 1.0
 import "../components"
 
 // The single home for the search radius and the four persisted filters,
-// then units and the two destructive actions (each through a RemorseItem
-// rather than a confirmation dialog). The search block is at the top so the
-// tap from RadiusHeader lands on it without scrolling.
+// then units and the two destructive actions (each through a ListItem
+// remorse countdown rather than a confirmation dialog). The search block is
+// at the top so the tap from RadiusHeader lands on it without scrolling.
 //
 // Every switch says in its description what it does with unknown data: a
 // filter keeps a row only when the fact is positively confirmed.
 //
-// Nothing here is bound to record text: RemorseItem, TextSwitch and ComboBox
-// have no textFormat, so every string is a qsTr() literal or a number.
+// Nothing here is bound to record text: the remorse text, TextSwitch and
+// ComboBox have no textFormat, so every string is a qsTr() literal or a
+// number.
 Page {
     id: page
 
@@ -178,19 +179,19 @@ Page {
                 text: qsTr("Results are saved on this device so the app works without a connection. They are kept for up to 7 days and then discarded. Map tiles you have looked at are cached separately and are cleared with them.")
             }
 
-            RemorseItem {
-                id: clearCacheRemorse
-            }
-
-            BackgroundItem {
+            // ListItem, not a RemorseItem beside a BackgroundItem: execute()
+            // re-parents the RemorseItem to the target's parent and fills it,
+            // and inside this Column that anchor stops the Column laying out,
+            // which left the countdown off-screen. remorseAction() hosts it
+            // in the ListItem's own content item.
+            ListItem {
                 id: clearCacheItem
 
                 width: parent.width
-                height: Theme.itemSizeMedium
+                contentHeight: Theme.itemSizeMedium
 
-                onClicked: clearCacheRemorse.execute(clearCacheItem,
-                                                     qsTr("Clearing saved results"),
-                                                     function() { ToiletSearch.clearCache() })
+                onClicked: remorseAction(qsTr("Clearing saved results"),
+                                         function() { ToiletSearch.clearCache() })
 
                 Column {
                     anchors {
@@ -224,19 +225,14 @@ Page {
                 }
             }
 
-            RemorseItem {
-                id: clearAllRemorse
-            }
-
-            BackgroundItem {
+            ListItem {
                 id: clearAllItem
 
                 width: parent.width
-                height: Theme.itemSizeMedium
+                contentHeight: Theme.itemSizeMedium
 
-                onClicked: clearAllRemorse.execute(clearAllItem,
-                                                   qsTr("Clearing everything"),
-                                                   function() { ToiletSearch.clearAllData() })
+                onClicked: remorseAction(qsTr("Clearing everything"),
+                                         function() { ToiletSearch.clearAllData() })
 
                 Column {
                     anchors {
