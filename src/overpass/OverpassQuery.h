@@ -32,7 +32,7 @@ public:
 
     // The client-side ceilings that go with this query.
     static qint64 maxResponseBytes();   // 2 MiB
-    static int    timeoutMs();          // 30 s
+    static int    timeoutMs();          // 60 s
 
 private:
     OverpassQuery();

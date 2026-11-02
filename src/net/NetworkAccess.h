@@ -10,7 +10,7 @@
 // constructed nowhere else (a security gate checks this).
 //
 // Two hosts, each bound to exactly one channel (NetworkPolicy):
-//   overpass-api.de        -> OverpassChannel   POST, 2 MiB, 30 s, 1 in flight
+//   overpass-api.de        -> OverpassChannel   POST, 2 MiB, 60 s, 1 in flight
 //   tile.openstreetmap.org -> TileChannel       GET,  256 KiB, 15 s, 2 in flight
 //
 // Hardening applied once, for every request:

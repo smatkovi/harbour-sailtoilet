@@ -16,7 +16,7 @@
 //   A non-Ok outcome has no body.
 //
 //   Total deadline. One single-shot QTimer started at attach() (Overpass
-//   30 s, tile 15 s) that readyRead() does not reset, so a trickling server
+//   60 s, tile 15 s) that readyRead() does not reset, so a trickling server
 //   cannot hold a slot forever. setTransferTimeout is Qt 5.15 only, and is
 //   an inactivity timeout anyway.
 //
