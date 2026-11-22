@@ -112,11 +112,15 @@ in `DISTFILES` and `lupdate harbour-sailtoilet.pro` silently drops all of
 them:
 
 ```sh
-lupdate src qml -ts translations/harbour-sailtoilet.ts -locations none -no-obsolete
+lupdate src qml -ts translations/*.ts -locations none -no-obsolete
 ```
 
 Plural (`%n`) strings need their singular and plural forms filled in and
 marked finished, or the phone shows the source text with a literal "(s)".
+
+**Translations** are welcome. The README's *Translations* section says how
+to add a language; `tests/tst_translations` checks the file before it can be
+merged.
 
 **Don't hand-edit the version.** It lives in `harbour-sailtoilet.pro`, is
 mirrored into the RPM spec and the changelog, and is compiled into the

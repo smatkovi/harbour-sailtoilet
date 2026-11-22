@@ -10,7 +10,7 @@ TARGET = harbour-sailtoilet
 # The single source of the app version; rpm/harbour-sailtoilet.spec must
 # agree (tools/bump-version.sh moves both, --check detects drift). It ends
 # up in the User-Agent sent to overpass-api.de and tile.openstreetmap.org.
-VERSION = 1.8.11
+VERSION = 1.8.12
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 
 CONFIG += sailfishapp sailfishapp_i18n c++11
@@ -137,10 +137,13 @@ licence.files = LICENSE
 licence.path  = /usr/share/$${TARGET}
 INSTALLS += licence
 
-TRANSLATIONS += translations/harbour-sailtoilet.ts
+TRANSLATIONS += translations/harbour-sailtoilet.ts \
+                translations/harbour-sailtoilet-es.ts \
+                translations/harbour-sailtoilet-ru.ts \
+                translations/harbour-sailtoilet-sv.ts
 
 # Regenerate with:
-#   lupdate src qml -ts translations/harbour-sailtoilet.ts -locations none -no-obsolete
+#   lupdate src qml -ts translations/*.ts -locations none -no-obsolete
 # Scan the directories, not this .pro: the .qml files are in DISTFILES,
 # which lupdate ignores, so `lupdate harbour-sailtoilet.pro` drops every
 # QML string.

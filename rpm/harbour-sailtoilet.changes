@@ -1,3 +1,7 @@
+* Sun Nov 22 2026 Linuxman <linuxtoxa@proton.me> - 1.8.12-1
+- Added: Spanish, Russian and Swedish translations. The Swedish
+  translation was contributed by eson57.
+
 * Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.11-1
 - Fixed: "Clear saved results" and "Clear all data" broke the Settings
   page: the countdown landed at the bottom edge, rows below it vanished and
