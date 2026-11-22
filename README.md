@@ -198,11 +198,13 @@ To add a language, create its file, translate every message and add it to
 lupdate src qml -ts translations/harbour-sailtoilet-<lang>.ts -target-language <lang> -locations none -no-obsolete
 ```
 
-`tests/tst_translations` rejects a translation file that is not in
-`TRANSLATIONS`, that misses or adds messages, leaves any unfinished, changes
-a `%1`-style placeholder, has the wrong number of plural forms, or adds
-markup, a URL or a digit the English text does not have. A new language also
-needs its plural-form count added to that test.
+`tests/tst_translations` rejects a translation file that is not named
+`harbour-sailtoilet-<lang>.ts` or not in `TRANSLATIONS`, that misses or adds
+messages, has the wrong number of plural forms, or whose finished messages
+change a placeholder, a number or a host name, or add markup. Error messages
+must stay free of digits and of `/ : @ %`. Unfinished messages are allowed
+and show in English. A new language also needs its plural-form count added
+to that test.
 
 ## Contributing and reporting problems
 

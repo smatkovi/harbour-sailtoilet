@@ -310,7 +310,7 @@
     </message>
     <message>
         <source>Access</source>
-        <translation>Tillgänglighet</translation>
+        <translation>Tillträde</translation>
     </message>
     <message>
         <source>Men</source>

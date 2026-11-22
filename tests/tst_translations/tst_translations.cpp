@@ -1,17 +1,22 @@
-// Translations: every translations/*.ts is shipped, complete, and cannot
+// Translations: every translations/*.ts is shipped, and no translation can
 // change what a string means to the code that fills it in.
 //
-// A translation reaches the screen through the same Labels as the English
-// text, so it is held to the same rules:
-//   - every file is in the .pro's TRANSLATIONS (a file missing there is never
+// A translation reaches the screen through the same Labels and Silica
+// components as the English text, so it is held to the same rules:
+//   - every file is harbour-sailtoilet-<lang>.ts (the name libsailfishapp
+//     loads) and is in the .pro's TRANSLATIONS (a file missing there is never
 //     compiled or installed, and the device silently shows English);
-//   - every translation file has exactly the English file's messages, all
-//     finished and non-empty (run lupdate before merging);
-//   - placeholders (%1..%9) are the source's, and plural messages carry the
-//     language's number of forms (a wrong count shows the wrong form);
-//   - no markup, entity or URL that the source does not have, and no digit
-//     where the source has none (error text is built from fixed, digit-free
-//     sentences, MIT-INP-05).
+//   - it has exactly the English file's messages, each plural where the
+//     English is, with the language's number of plural forms (run lupdate);
+//   - a finished translation keeps the source's placeholders (%n in every
+//     plural form: in Russian the first form also covers 21, 31, ...), its
+//     numbers and its host names, and adds no markup, entity or URL;
+//   - an error text that is clean in English stays clean: no digit, '/',
+//     ':', '@', '%', host name, "overpass" or "verdict" (MIT-INP-05, as
+//     tst_searchcontroller::everyErrorTextIsAuditedNotEyeballed applies it
+//     to the English text).
+// Unfinished messages are allowed: sailfishapp_i18n runs lrelease
+// -nounfinished, so they show English. The test prints how many there are.
 // The English file's plural messages must be finished with both forms, or the
 // device shows a literal "(s)".
 
@@ -36,7 +41,7 @@ namespace {
 const char kSourceFile[] = "harbour-sailtoilet.ts";
 
 struct Message {
-    QStringList forms;      // one entry, or one per numerusform
+    QStringList forms;      // one per <translation> text or <numerusform>
     QString type;           // "" when finished
     bool numerus = false;
 };
@@ -122,39 +127,87 @@ int numerusFormsFor(const QString &language)
     return -1;
 }
 
-QStringList sortedPlaceholders(const QString &s, bool withN)
+QStringList sortedMatches(const QRegularExpression &re, const QString &s)
 {
-    static const QRegularExpression re(QStringLiteral("%(\\d|n)"));
     QStringList out;
     QRegularExpressionMatchIterator it = re.globalMatch(s);
-    while (it.hasNext()) {
-        const QString p = it.next().captured(0);
-        if (withN || p != QLatin1String("%n"))
-            out << p;
-    }
+    while (it.hasNext())
+        out << it.next().captured(0);
     out.sort();
     return out;
 }
 
-// Returns "" or the first reason the translation changes what the source
-// means to the code or to the rendering.
-QString contentProblem(const QString &source, const QString &form)
+const QRegularExpression &placeholderRe()
 {
-    static const QRegularExpression digit(QStringLiteral("[0-9]"));
+    static const QRegularExpression re(QStringLiteral("%(\\d|n)"));
+    return re;
+}
+
+// Host names and site paths, as the About page shows them: overpass-api.de,
+// openstreetmap.org/copyright, gitea.com/Linuxman/harbour-sailtoilet.
+const QRegularExpression &hostRe()
+{
+    static const QRegularExpression re(
+        QStringLiteral("(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?:/[A-Za-z0-9_/-]+)?"));
+    return re;
+}
+
+// Digit runs once placeholders are removed: "up to 7 days", "24/7", "1 km".
+QStringList numbersOf(const QString &s)
+{
+    static const QRegularExpression digits(QStringLiteral("\\d+"));
+    QString stripped = s;
+    stripped.remove(placeholderRe());
+    return sortedMatches(digits, stripped);
+}
+
+bool isCleanErrorText(const QString &s)
+{
+    static const QRegularExpression clean(QStringLiteral("^[^0-9/:@%]*$"));
+    return clean.match(s).hasMatch() && !hostRe().match(s).hasMatch()
+        && !s.contains(QLatin1String("overpass"), Qt::CaseInsensitive)
+        && !s.contains(QLatin1String("verdict"), Qt::CaseInsensitive);
+}
+
+// Returns "" or the first reason a finished form changes what the source
+// means to the code or to the rendering.
+QString contentProblem(const QString &context, const QString &source,
+                       const QString &form, bool numerus)
+{
     if (form.trimmed().isEmpty())
         return QStringLiteral("empty translation");
-    if (sortedPlaceholders(form, false) != sortedPlaceholders(source, false))
-        return QStringLiteral("placeholders %1 differ from the source's %2")
-            .arg(sortedPlaceholders(form, false).join(QLatin1Char(' ')),
-                 sortedPlaceholders(source, false).join(QLatin1Char(' ')));
-    const char *const markup[] = { "<", ">", "&", "://", "www." };
+
+    // In a plural message %n must be in every form; elsewhere %n is compared
+    // like any other placeholder.
+    QStringList want = sortedMatches(placeholderRe(), source);
+    QStringList have = sortedMatches(placeholderRe(), form);
+    if (numerus) {
+        if (!form.contains(QLatin1String("%n")))
+            return QStringLiteral("plural form without %n");
+        want.removeAll(QStringLiteral("%n"));
+        have.removeAll(QStringLiteral("%n"));
+    }
+    if (have != want)
+        return QStringLiteral("placeholders [%1] differ from the source's [%2]")
+            .arg(have.join(QLatin1Char(' ')), want.join(QLatin1Char(' ')));
+
+    const char *const markup[] = { "<", ">", "&", "://" };
     for (const char *m : markup) {
         const QString token = QString::fromLatin1(m);
         if (form.contains(token) && !source.contains(token))
             return QStringLiteral("adds \"%1\", which the source does not have").arg(token);
     }
-    if (form.contains(digit) && !source.contains(digit))
-        return QStringLiteral("adds a digit to a digit-free source string");
+    if (sortedMatches(hostRe(), form) != sortedMatches(hostRe(), source))
+        return QStringLiteral("host names [%1] differ from the source's [%2]")
+            .arg(sortedMatches(hostRe(), form).join(QLatin1Char(' ')),
+                 sortedMatches(hostRe(), source).join(QLatin1Char(' ')));
+    if (numbersOf(form) != numbersOf(source))
+        return QStringLiteral("numbers [%1] differ from the source's [%2]")
+            .arg(numbersOf(form).join(QLatin1Char(' ')), numbersOf(source).join(QLatin1Char(' ')));
+    if (context == QLatin1String("SearchController") && isCleanErrorText(source)
+            && !isCleanErrorText(form))
+        return QStringLiteral("error text must match ^[^0-9/:@%]*$ with no host name, "
+                              "\"overpass\" or \"verdict\" (MIT-INP-05)");
     return QString();
 }
 
@@ -229,9 +282,10 @@ void tst_translations::sourceFilePluralsAreFinished()
         if (!it->numerus)
             continue;
         QVERIFY2(it->type.isEmpty() && it->forms.size() == 2
-                     && !it->forms.at(0).isEmpty() && !it->forms.at(1).isEmpty(),
-                 qPrintable(QStringLiteral("English plural not finished with both forms: %1")
-                                .arg(keyText(it.key()))));
+                     && it->forms.at(0).contains(QLatin1String("%n"))
+                     && it->forms.at(1).contains(QLatin1String("%n")),
+                 qPrintable(QStringLiteral("English plural not finished with both forms "
+                                           "(each with %n): %1").arg(keyText(it.key()))));
     }
 }
 
@@ -247,11 +301,16 @@ void tst_translations::translationsMatchTheSource_data()
 void tst_translations::translationsMatchTheSource()
 {
     QFETCH(QString, file);
+    // libsailfishapp loads harbour-sailtoilet-<locale>.qm and nothing else.
+    static const QRegularExpression nameRe(
+        QStringLiteral("^harbour-sailtoilet-([a-z]{2,3})(?:_[A-Z]{2})?\\.ts$"));
+    const QRegularExpressionMatch nm = nameRe.match(file);
+    QVERIFY2(nm.hasMatch(), qPrintable(QStringLiteral("%1 is not named harbour-sailtoilet-<lang>.ts, "
+                                                      "so the app would never load it").arg(file)));
+
     const TsFile ts = parseTs(repoRoot() + QLatin1String("/translations/") + file);
     QVERIFY2(ts.error.isEmpty(), qPrintable(ts.error));
-
-    const QString expectedLang = file.section(QLatin1Char('-'), -1).section(QLatin1Char('.'), 0, 0);
-    QCOMPARE(ts.language.section(QLatin1Char('_'), 0, 0), expectedLang.section(QLatin1Char('_'), 0, 0));
+    QCOMPARE(ts.language.section(QLatin1Char('_'), 0, 0), nm.captured(1));
     const int forms = numerusFormsFor(ts.language);
     QVERIFY2(forms > 0, qPrintable(QStringLiteral("no plural-form count for language \"%1\"; "
                                                   "add it to numerusFormsFor()").arg(ts.language)));
@@ -265,26 +324,34 @@ void tst_translations::translationsMatchTheSource()
             QFAIL(qPrintable(QStringLiteral("not in the source (run lupdate -no-obsolete): %1").arg(keyText(k))));
     }
 
+    int unfinished = 0;
     for (auto it = ts.messages.constBegin(); it != ts.messages.constEnd(); ++it) {
         const QString where = keyText(it.key());
+        const QString context = it.key().section(QChar(0x1f), 0, 0);
         const QString source = it.key().section(QChar(0x1f), 1, 1);
-        QVERIFY2(it->type.isEmpty(),
-                 qPrintable(QStringLiteral("%1 is \"%2\": %3").arg(file, it->type, where)));
-        if (it->numerus) {
-            QVERIFY2(it->forms.size() == forms,
-                     qPrintable(QStringLiteral("%1 has %2 plural forms, %3 expected: %4")
-                                    .arg(file).arg(it->forms.size()).arg(forms).arg(where)));
-            bool anyN = false;
-            for (const QString &f : it->forms)
-                anyN = anyN || f.contains(QLatin1String("%n"));
-            QVERIFY2(anyN, qPrintable(QStringLiteral("%1 plural never shows %n: %2").arg(file, where)));
+        const bool numerus = m_source.messages.value(it.key()).numerus;
+
+        QVERIFY2(it->numerus == numerus,
+                 qPrintable(QStringLiteral("%1: plural flag differs from the source: %2").arg(file, where)));
+        const int wantForms = numerus ? forms : 1;
+        QVERIFY2(it->forms.size() == wantForms,
+                 qPrintable(QStringLiteral("%1 has %2 translation form(s), %3 expected: %4")
+                                .arg(file).arg(it->forms.size()).arg(wantForms).arg(where)));
+        if (it->type == QLatin1String("unfinished")) {
+            ++unfinished;      // shipped as English by lrelease -nounfinished
+            continue;
         }
+        QVERIFY2(it->type.isEmpty(),
+                 qPrintable(QStringLiteral("%1 is \"%2\" (run lupdate -no-obsolete): %3")
+                                .arg(file, it->type, where)));
         for (const QString &f : it->forms) {
-            const QString problem = contentProblem(source, f);
+            const QString problem = contentProblem(context, source, f, numerus);
             QVERIFY2(problem.isEmpty(),
                      qPrintable(QStringLiteral("%1: %2: %3 -> \"%4\"").arg(file, problem, where, f)));
         }
     }
+    qDebug("%s: %d of %d message(s) unfinished (shown in English)",
+           qPrintable(file), unfinished, ts.messages.size());
 }
 
 void tst_translations::cleanupTestCase()

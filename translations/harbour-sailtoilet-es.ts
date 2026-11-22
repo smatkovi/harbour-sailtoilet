@@ -330,7 +330,7 @@
     </message>
     <message>
         <source>Waste disposal</source>
-        <translation>Tipo de inodoro</translation>
+        <translation>Eliminación de residuos</translation>
     </message>
     <message>
         <source>Level in the building</source>
@@ -611,7 +611,7 @@
     </message>
     <message>
         <source>No filters — tap to filter</source>
-        <translation>Sin filtros: toca para filtrar</translation>
+        <translation>Sin filtros — toca para filtrar</translation>
     </message>
     <message>
         <source>Map centre search</source>
@@ -641,15 +641,15 @@
     </message>
     <message>
         <source>Secure connection failed — check the device date and time</source>
-        <translation>Falló la conexión segura: comprueba la fecha y la hora del dispositivo</translation>
+        <translation>Falló la conexión segura — comprueba la fecha y la hora del dispositivo</translation>
     </message>
     <message>
         <source>The map data server is busy — try again in a moment</source>
-        <translation>El servidor de datos del mapa está ocupado: inténtalo de nuevo en un momento</translation>
+        <translation>El servidor de datos del mapa está ocupado — inténtalo de nuevo en un momento</translation>
     </message>
     <message>
         <source>Too many requests — the server asked us to wait</source>
-        <translation>Demasiadas solicitudes: el servidor ha pedido esperar</translation>
+        <translation>Demasiadas solicitudes — el servidor ha pedido esperar</translation>
     </message>
     <message>
         <source>The server returned unusable data</source>
@@ -657,11 +657,11 @@
     </message>
     <message>
         <source>Could not search — the app has no foreground network access</source>
-        <translation>No se pudo buscar: la aplicación solo usa la red en primer plano</translation>
+        <translation>No se pudo buscar — la aplicación solo usa la red en primer plano</translation>
     </message>
     <message>
         <source>Another search is still finishing — try again in a moment</source>
-        <translation>Aún está terminando otra búsqueda: inténtalo de nuevo en un momento</translation>
+        <translation>Aún está terminando otra búsqueda — inténtalo de nuevo en un momento</translation>
     </message>
     <message>
         <source>Could not search (internal error)</source>
@@ -669,7 +669,7 @@
     </message>
     <message>
         <source>Could not save results — device storage is not available</source>
-        <translation>No se pudieron guardar los resultados: el almacenamiento del dispositivo no está disponible</translation>
+        <translation>No se pudieron guardar los resultados — el almacenamiento del dispositivo no está disponible</translation>
     </message>
 </context>
 <context>

@@ -178,7 +178,7 @@
     <message>
         <source>No position yet</source>
         <extracomment>Cover status: the app has no location fix yet. Keep it short; the cover is small.</extracomment>
-        <translation>Местоположение ещё не определено</translation>
+        <translation>Пока нет позиции</translation>
     </message>
     <message>
         <source>Loading saved results…</source>
@@ -330,7 +330,7 @@
     </message>
     <message>
         <source>Waste disposal</source>
-        <translation>Тип туалета</translation>
+        <translation>Утилизация отходов</translation>
     </message>
     <message>
         <source>Level in the building</source>
@@ -864,7 +864,7 @@
     </message>
     <message>
         <source>Wheelchair</source>
-        <translation>Для колясок</translation>
+        <translation>Инвалидная коляска</translation>
     </message>
     <message>
         <source>Changing table</source>
