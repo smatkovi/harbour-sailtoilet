@@ -25,7 +25,7 @@
     </message>
     <message>
         <source>overpass-api.de — the Overpass API instance that answers the toilet searches.</source>
-        <translation>overpass-api.de — Den instans av Overpass API som hanterar söket efter toaletter.</translation>
+        <translation>overpass-api.de — den Overpass API-instans som svarar på sökningarna efter toaletter.</translation>
     </message>
     <message>
         <source>tile.openstreetmap.org — the OpenStreetMap standard map tiles.</source>
@@ -45,7 +45,7 @@
     </message>
     <message>
         <source>Opening the map sends tile.openstreetmap.org a request for each map tile you look at, as you look at it. Zoomed in, those tiles identify the area you are viewing down to street level — this is more precise than the search rectangle above. Tiles are fetched only for what is on screen; nothing is downloaded ahead of time and there is no offline map.</source>
-        <translation>När du öppnar kartan skickas en begäran till tile.openstreetmap.org för varje kartruta du tittar på, i samma ögonblick som du tittar på den. När du zoomar in visar dessa rutor det område du tittar på, ned till gatunivå – Detta är mer exakt än sökrektangeln ovan. Kartrutor hämtas endast för det som syns på skärmen; ingenting laddas ner i förväg och det finns ingen offlinekarta.</translation>
+        <translation>När du öppnar kartan skickas en begäran till tile.openstreetmap.org för varje kartruta du tittar på, i samma ögonblick som du tittar på den. När du zoomar in visar dessa rutor det område du tittar på, ned till gatunivå – detta är mer exakt än sökrektangeln ovan. Kartrutor hämtas endast för det som syns på skärmen; ingenting laddas ner i förväg och det finns ingen offlinekarta.</translation>
     </message>
     <message>
         <source>What is not sent</source>
@@ -77,7 +77,7 @@
     </message>
     <message>
         <source>Everything shown about a toilet comes from OpenStreetMap volunteers. It may be incomplete, out of date, or simply wrong, and nobody checks it. Verify anything you depend on — particularly step-free access and opening times.</source>
-        <translation>All information om toaletterna kommer från frivilliga på OpenStreetMap. Den kan vara ofullständig, inaktuell eller helt enkelt felaktig, och ingen kontrollerar den. Kontrollera alltid de uppgifter du förlitar dig på... särskilt när det gäller tröskelfri tillgång och öppettider.</translation>
+        <translation>All information om toaletterna kommer från frivilliga på OpenStreetMap. Den kan vara ofullständig, inaktuell eller helt enkelt felaktig, och ingen kontrollerar den. Kontrollera alltid de uppgifter du förlitar dig på – särskilt när det gäller tröskelfri tillgång och öppettider.</translation>
     </message>
     <message>
         <source>Opening hours are shown exactly as recorded. The app evaluates only the common patterns of the opening_hours format — 24/7, weekday ranges and lists, and clock-time ranges including ones that run past midnight. Anything else, including public holidays, seasonal rules and sunrise/sunset times, is reported as unknown rather than guessed. The app never claims a toilet is open when it is not certain.</source>
@@ -85,7 +85,7 @@
     </message>
     <message>
         <source>Data and licences</source>
-        <translation>Data och licencer</translation>
+        <translation>Data och licenser</translation>
     </message>
     <message>
         <source>Map data © OpenStreetMap contributors, available under the Open Database Licence (ODbL). Toilet data is queried through the public Overpass API instance at overpass-api.de; map tiles are served by the OpenStreetMap Foundation from tile.openstreetmap.org. Neither is affiliated with this app, and both are volunteer-funded services used within their published usage policies.</source>
@@ -93,7 +93,7 @@
     </message>
     <message>
         <source>openstreetmap.org/copyright — tap to open in your browser</source>
-        <translation>openstreetmap.org/copyright — Tryck för att öppna i webbläsaren</translation>
+        <translation>openstreetmap.org/copyright — tryck för att öppna i webbläsaren</translation>
     </message>
     <message>
         <source>This app</source>
@@ -109,7 +109,7 @@
     </message>
     <message>
         <source>Along with that rectangle, the server necessarily sees your IP address and, in the request itself, the name and version of this app, that it runs on Sailfish OS, and the address of the project&apos;s website. It can therefore tell roughly where you are and when you asked. This app cannot prevent that, and does not claim to: asking a remote server what is around you means telling it, approximately, where you are.</source>
-        <translation>Utöver den där rektangeln, ser servern din IP-adress och, i själva förfrågan, namnet och versionen på den här appen, att den körs på Sailfish OS samt adressen till projektets webbplats. Den kan därför ungefär avgöra var du befinner dig och när du skickade förfrågan. Den här appen kan inte förhindra detta och gör inte heller anspråk på att kunna göra det. Att fråga en fjärrserver vad som finns i din omgivning innebär att man uppger ungefärligt var man befinner sig.</translation>
+        <translation>Utöver rektangeln ser servern din IP-adress och, i själva förfrågan, namnet och versionen på den här appen, att den körs på Sailfish OS samt adressen till projektets webbplats. Den kan därför ungefär avgöra var du befinner dig och när du skickade förfrågan. Den här appen kan inte förhindra detta och gör inte heller anspråk på att kunna göra det. Att fråga en fjärrserver vad som finns i din omgivning innebär att man uppger ungefärligt var man befinner sig.</translation>
     </message>
 </context>
 <context>
@@ -126,7 +126,7 @@
     <message>
         <source>No position yet</source>
         <extracomment>Cover status: the app has no location fix yet. Keep it short; the cover is small.</extracomment>
-        <translation>Ingen position</translation>
+        <translation>Ingen position ännu</translation>
     </message>
     <message>
         <source>Search failed</source>
@@ -154,7 +154,7 @@
     </message>
     <message>
         <source>Loading saved results…</source>
-        <translation>Läser in sparat resultat…</translation>
+        <translation>Läser in sparade resultat…</translation>
     </message>
     <message>
         <source>≈%1</source>
@@ -167,7 +167,7 @@
     </message>
     <message>
         <source>Charged</source>
-        <translation>Avgift</translation>
+        <translation>Kostar</translation>
     </message>
     <message>
         <source>Fee</source>
@@ -184,7 +184,7 @@
     </message>
     <message>
         <source>Steps</source>
-        <translation>Trappsteg</translation>
+        <translation>Trappor</translation>
     </message>
     <message>
         <source>Access</source>
@@ -194,7 +194,7 @@
     <message>
         <source>Hours</source>
         <comment>list badge: opening hours are unknown</comment>
-        <translation>Öppet</translation>
+        <translation>Öppettider</translation>
     </message>
     <message>
         <source>Open</source>
@@ -205,7 +205,7 @@
     <name>DetailPage</name>
     <message>
         <source>No map app can open locations — coordinates copied</source>
-        <translation>Ingen kartapp kan öppna platsen — Koordinater kopierade</translation>
+        <translation>Ingen kartapp kan öppna platser — koordinaterna har kopierats</translation>
     </message>
     <message>
         <source>Copy coordinates</source>
@@ -238,7 +238,7 @@
     </message>
     <message>
         <source>Distance and direction are from the map centre you searched, not from your position.</source>
-        <translation>Avstånd och riktning är från kartans centrum, inte från din position.</translation>
+        <translation>Avstånd och riktning räknas från kartans mitt där du sökte, inte från din position.</translation>
     </message>
     <message>
         <source>Opening hours</source>
@@ -250,7 +250,7 @@
     </message>
     <message>
         <source>Verify before relying on this. These details come from OpenStreetMap volunteers, may be out of date or wrong, and are not checked by anyone. Where step-free access or opening times matter to you, confirm them another way.</source>
-        <translation>Verifiera innan du litar på detta. Dessa uppgifter som kommer från OpenStreetMap-volontärer, kan vara inaktuella eller felaktiga och är inte kontrollerade av någon. Om tillgänglighet utan trappor eller öppettider är viktiga för dig, bekräfta dem på annat sätt.</translation>
+        <translation>Verifiera innan du litar på detta. Uppgifterna kommer från OpenStreetMap-volontärer, kan vara inaktuella eller felaktiga och kontrolleras inte av någon. Om tillgänglighet utan trappor eller öppettider är viktiga för dig, bekräfta dem på annat sätt.</translation>
     </message>
     <message>
         <source>Fee unknown</source>
@@ -262,7 +262,7 @@
     </message>
     <message>
         <source>Charged</source>
-        <translation>Avgift</translation>
+        <translation>Avgiftsbelagd</translation>
     </message>
     <message>
         <source>Step-free access unknown</source>
@@ -338,7 +338,7 @@
     </message>
     <message>
         <source>Last checked by a mapper</source>
-        <translation>Senast kollad av en kartläggare</translation>
+        <translation>Senast kontrollerad av en kartläggare</translation>
     </message>
     <message>
         <source>Source</source>
@@ -447,8 +447,8 @@
     <message numerus="yes">
         <source>%n saved result(s) in range were filtered out.</source>
         <translation>
-            <numerusform>%n saved result in range was filtered out.</numerusform>
-            <numerusform>%n saved results in range were filtered out.</numerusform>
+            <numerusform>%n sparat resultat inom sökradien filtrerades bort.</numerusform>
+            <numerusform>%n sparade resultat inom sökradien filtrerades bort.</numerusform>
         </translation>
     </message>
     <message>
@@ -477,7 +477,7 @@
     </message>
     <message>
         <source>Not searched yet</source>
-        <translation>Ej sökt än</translation>
+        <translation>Ingen sökning ännu</translation>
     </message>
     <message>
         <source>Nothing is saved for this area and the server has not been asked.</source>
@@ -489,7 +489,7 @@
     </message>
     <message>
         <source>Unmapped state</source>
-        <translation>Ej kartlagd status</translation>
+        <translation>Okänt tillstånd</translation>
     </message>
 </context>
 <context>
@@ -512,7 +512,7 @@
     </message>
     <message>
         <source>Map tiles unavailable offline. Markers and saved results still work.</source>
-        <translation>Kartor är inte tillgängliga offline. Markörer och sparade resultat fungerar fortfarande.</translation>
+        <translation>Kartrutor är inte tillgängliga offline. Markörer och sparade resultat fungerar fortfarande.</translation>
     </message>
     <message>
         <source>No toilets in the current results.</source>
@@ -525,7 +525,7 @@
     <message>
         <source>Not searched yet</source>
         <extracomment>Map status: no search has been made here yet. Same wording as on the main page and the cover.</extracomment>
-        <translation>Ingen sökning än</translation>
+        <translation>Ingen sökning ännu</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -585,7 +585,7 @@
     </message>
     <message>
         <source>Opening hours unknown</source>
-        <translation>Öppningstider ökända</translation>
+        <translation>Öppettider okända</translation>
     </message>
     <message>
         <source>SailToilet understands only common opening-hours patterns. This one it could not evaluate, so the hours are shown exactly as they appear in OpenStreetMap.</source>
@@ -609,13 +609,13 @@
     <message numerus="yes">
         <source>%n filter(s) active</source>
         <translation>
-            <numerusform>%n filter active</numerusform>
-            <numerusform>%n filters active</numerusform>
+            <numerusform>%n filter aktivt</numerusform>
+            <numerusform>%n filter aktiva</numerusform>
         </translation>
     </message>
     <message>
         <source>No filters — tap to filter</source>
-        <translation>Inga filter — Tryck för att filtrera</translation>
+        <translation>Inga filter — tryck för att filtrera</translation>
     </message>
     <message>
         <source>Use my position</source>
@@ -630,25 +630,25 @@
     </message>
     <message>
         <source>Secure connection failed — check the device date and time</source>
-        <translation>Säker anslutning misslyckades — Kolla enhetens datum och tid</translation>
+        <translation>Säker anslutning misslyckades — kontrollera enhetens datum och tid</translation>
     </message>
     <message>
         <source>The map data server is busy — try again in a moment</source>
-        <translation>Kartdataservern är upptagen – Försök igen om en stund</translation>
+        <translation>Kartdataservern är upptagen — försök igen om en stund</translation>
     </message>
     <message>
         <source>Too many requests — the server asked us to wait</source>
-        <translation>För många förfrågningar — Servern bad oss vänta</translation>
+        <translation>För många förfrågningar — servern bad oss vänta</translation>
     </message>
     <message>
         <source>Retry in under a minute</source>
-        <translation>Försök på under en minut</translation>
+        <translation>Försök igen om under en minut</translation>
     </message>
     <message numerus="yes">
         <source>Retry in %n minute(s)</source>
         <translation>
-            <numerusform>Retry in %n minute</numerusform>
-            <numerusform>Retry in %n minutes</numerusform>
+            <numerusform>Försök igen om %n minut</numerusform>
+            <numerusform>Försök igen om %n minuter</numerusform>
         </translation>
     </message>
     <message>
@@ -657,11 +657,11 @@
     </message>
     <message>
         <source>Could not search — the app has no foreground network access</source>
-        <translation>Kunde inte söka — Appen har ingen nätverksåtkomst i bakgrunden</translation>
+        <translation>Kunde inte söka — appen har ingen nätverksåtkomst i bakgrunden</translation>
     </message>
     <message>
         <source>Another search is still finishing — try again in a moment</source>
-        <translation>En annan sökning håller fortfarande på att slutföras — Försök igen om en stund</translation>
+        <translation>En annan sökning håller fortfarande på att slutföras — försök igen om en stund</translation>
     </message>
     <message>
         <source>Could not search (internal error)</source>
@@ -669,7 +669,7 @@
     </message>
     <message>
         <source>Could not save results — device storage is not available</source>
-        <translation>Kunde inte spara resultaten — Enhetens lagring är inte tillgänglig</translation>
+        <translation>Kunde inte spara resultaten — enhetens lagring är inte tillgänglig</translation>
     </message>
 </context>
 <context>
@@ -688,11 +688,11 @@
     </message>
     <message>
         <source>Metric (m, km)</source>
-        <translation>Metriskt (m, km)</translation>
+        <translation>Metriska (m, km)</translation>
     </message>
     <message>
         <source>Imperial (ft, mi)</source>
-        <translation>Imperial (ft, mi)</translation>
+        <translation>Imperiska (ft, mi)</translation>
     </message>
     <message>
         <source>Filters</source>
@@ -704,7 +704,7 @@
     </message>
     <message>
         <source>Only confirmed accessible. Toilets tagged &apos;limited&apos;, and those where nobody has recorded step-free access, are hidden.</source>
-        <translation>Endast bekräftad tillgänglighet. Toaletterna märkta &quot;Begränsad&quot;, och de där ingen har registrerat trappfri tillgänglighet, är dolda.</translation>
+        <translation>Endast bekräftad tillgänglighet. Toaletter märkta ”Begränsad”, och de där ingen har registrerat trappfri tillgänglighet, är dolda.</translation>
     </message>
     <message>
         <source>Baby changing table</source>
@@ -753,8 +753,8 @@
     <message numerus="yes">
         <source>%n saved result(s), about %1 kB, plus the cached map tiles.</source>
         <translation>
-            <numerusform>%n sparat resultat, ca: %1 kB, pluss cachelagrad kartruta.</numerusform>
-            <numerusform>%n sparade resultat, ca: %1 kB, pluss cachelagrade kartrutor.</numerusform>
+            <numerusform>%n sparat resultat, cirka %1 kB, plus de cachelagrade kartrutorna.</numerusform>
+            <numerusform>%n sparade resultat, cirka %1 kB, plus de cachelagrade kartrutorna.</numerusform>
         </translation>
     </message>
     <message>
@@ -787,18 +787,18 @@
     </message>
     <message>
         <source>Matching these filters: %1 of %2 saved results in range.</source>
-        <translation>Matchar dessa filter: %1 av %2 sparade resultat i intervallet.</translation>
+        <translation>Matchar dessa filter: %1 av %2 sparade resultat inom sökradien.</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation>Skärm</translation>
+        <translation>Visning</translation>
     </message>
 </context>
 <context>
     <name>StatusBanner</name>
     <message>
         <source>Dismiss</source>
-        <translation>Avvisa</translation>
+        <translation>Stäng</translation>
     </message>
 </context>
 <context>
@@ -814,7 +814,7 @@
     </message>
     <message>
         <source>Charged</source>
-        <translation>Avgift</translation>
+        <translation>Kostar</translation>
     </message>
     <message>
         <source>Fee</source>
@@ -856,7 +856,7 @@
     <name>ToiletListModel</name>
     <message>
         <source>Public toilet</source>
-        <translation>Allmän toalett</translation>
+        <translation>Offentlig toalett</translation>
     </message>
     <message>
         <source>Wheelchair</source>
@@ -940,7 +940,7 @@
     <message>
         <source>less than an hour ago</source>
         <extracomment>Cache age. Stored timestamps are only accurate to the hour, so this is the finest age the app can honestly report.</extracomment>
-        <translation>mindre än en timma sedan</translation>
+        <translation>mindre än en timme sedan</translation>
     </message>
     <message numerus="yes">
         <source>%n h ago</source>
