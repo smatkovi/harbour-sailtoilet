@@ -111,6 +111,11 @@
         <source>Along with that rectangle, the server necessarily sees your IP address and, in the request itself, the name and version of this app, that it runs on Sailfish OS, and the address of the project&apos;s website. It can therefore tell roughly where you are and when you asked. This app cannot prevent that, and does not claim to: asking a remote server what is around you means telling it, approximately, where you are.</source>
         <translation>Utöver rektangeln ser servern din IP-adress och, i själva förfrågan, namnet och versionen på den här appen, att den körs på Sailfish OS samt adressen till projektets webbplats. Den kan därför ungefär avgöra var du befinner dig och när du skickade förfrågan. Den här appen kan inte förhindra detta och gör inte heller anspråk på att kunna göra det. Att fråga en fjärrserver vad som finns i din omgivning innebär att man uppger ungefärligt var man befinner sig.</translation>
     </message>
+    <message>
+        <source>Thanks to %1 for the Swedish translation.</source>
+        <extracomment>%1 is the translator&apos;s user name; keep it exactly as it is.</extracomment>
+        <translation>Tack till %1 för den svenska översättningen.</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>

@@ -111,6 +111,11 @@
         <source>The map view is derived from harbour-sailtide by the same author, used under the MIT licence.</source>
         <translation>Просмотр карты основан на harbour-sailtide того же автора и используется по лицензии MIT.</translation>
     </message>
+    <message>
+        <source>Thanks to %1 for the Swedish translation.</source>
+        <extracomment>%1 is the translator&apos;s user name; keep it exactly as it is.</extracomment>
+        <translation>Спасибо %1 за перевод на шведский язык.</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>

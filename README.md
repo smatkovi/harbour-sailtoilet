@@ -173,8 +173,9 @@ changelog entry.
 
 ## Translations
 
-The app is translated into Spanish, Russian and Swedish (the Swedish
-translation was contributed by eson57). Every other language shows English.
+The app is translated into Spanish, Russian and Swedish. Thanks to
+[eson57](https://gitea.com/eson57) for the Swedish translation (#9). Every
+other language shows English.
 
 ```
 lupdate src qml -ts translations/*.ts -locations none -no-obsolete
