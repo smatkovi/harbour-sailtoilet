@@ -29,7 +29,7 @@ Page {
     property double cacheBytes: -1
 
     // Read once: the table is constant for the life of the app.
-    property var languageOptions: AppSettings.languageOptions()
+    readonly property var languageOptions: AppSettings.languageOptions()
 
     // ComboBox index for a language code: 0 is "System default", then the
     // table order. An unknown code falls back to 0. The code is passed in
