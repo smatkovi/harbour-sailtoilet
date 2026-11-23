@@ -1,6 +1,8 @@
 # Checks every translations/*.ts against the English source file, the
 # TRANSLATIONS list in harbour-sailtoilet.pro and the in-app language table
-# (src/app/AppLanguage: AC-21.12, MIT-QML-21(b)(d)).
+# (src/app/AppLanguage: AC-21.12, MIT-QML-21(b)(d)), and ties the contexts
+# derived from the src/ and qml/ sources plus the .pro CONFIG to
+# AppLanguage::ownContexts() (MIT-QML-21(e)).
 #   qmake-qt5 && make && QT_QPA_PLATFORM=offscreen ./tst_translations
 QT += testlib
 QT -= gui
