@@ -20,6 +20,13 @@ const qint64 kTileDiskCacheBytes = 40LL * 1024LL * 1024LL;
 
 } // namespace
 
+// The language header sent on every request of both channels (FR-55,
+// ADR-067, MIT-NET-13). Without it Qt fills the header from the system
+// locale and every request leaks the phone language. It is a compile-time
+// constant, identical for every user, and never derived from the locale,
+// settings or the in-app language choice.
+static const char kAcceptLanguage[] = "en";
+
 NetworkAccess::NetworkAccess(const QString &userAgent, const QString &tileCacheDir, QObject *parent)
     : QObject(parent)
     , m_cookieJar(new NoOpCookieJar(this))
@@ -150,8 +157,12 @@ QNetworkReply *NetworkAccess::issue(const QUrl &url, NetworkPolicy::Channel chan
     }
 
     QNetworkRequest request(url);
-    // Identical on every request; nothing about the device is added.
+    // Both headers are identical on every request and for every user: the
+    // User-Agent comes from compile-time constants and the language header
+    // is the fixed kAcceptLanguage, so nothing about the device, its locale
+    // or the user's settings is added.
     request.setRawHeader("User-Agent", m_userAgent);
+    request.setRawHeader("Accept-Language", kAcceptLanguage);
 
     if (channel == NetworkPolicy::OverpassChannel) {
         // An API response is never read from or written to disk.
