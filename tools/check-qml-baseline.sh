@@ -2119,6 +2119,74 @@ qml02_hits=$(while IFS= read -r f; do
     }
   '
 done < <(find "$qml" -name '*.qml') 2>/dev/null)
+
+# MIT-QML-21(a): the ONE named exception to MIT-QML-02 (AC-21.1). The
+# Language ComboBox on SettingsPage lists the language names from
+# AppSettings.languageOptions(), constant endonyms compiled into C++ and
+# never record data, so its `text: modelData.name` is not a record string.
+# Exactly one MIT-QML-02 hit is dropped, and only when ALL of these hold on
+# the comment-stripped file:
+#   (a1) exactly one line, trimmed, is `text: modelData.name`, and it is
+#        exactly one MIT-QML-02 hit;
+#   (a2) the innermost ComboBox block that holds that line has exactly one
+#        `model:` line, and that line, trimmed, is `model: page.languageOptions`;
+#        and the file has exactly one line, trimmed,
+#        `property var languageOptions: AppSettings.languageOptions()`.
+# Any other shape is a FAIL: zero matches means the exception is stale,
+# two or more means it would be covering something it was not written for.
+echo "== MIT-QML-21(a) named exception to MIT-QML-02 =="
+q21_rel="qml/pages/SettingsPage.qml"
+q21_file="$root/$q21_rel"
+q21_bad() { echo "FAIL: MIT-QML-21(a) -- $*"; fail=1; }
+if [ ! -f "$q21_file" ]; then
+  q21_bad "$q21_rel is missing, so the named MIT-QML-02 exception has nothing to hold on to"
+else
+  q21_res="$(strip_comments "$q21_file" | awk '
+    function trim(s) { sub(/^[[:space:]]+/, "", s); sub(/[[:space:]]+$/, "", s); return s }
+    {
+      t = trim($0)
+      if (t == "property var languageOptions: AppSettings.languageOptions()") props++
+      # Open a ComboBox block before counting this line s braces, so the
+      # block is on the stack while its own lines are read.
+      if ($0 ~ /(^|[^A-Za-z0-9_])ComboBox[[:space:]]*\{/) {
+        sp++; cbstart[sp] = NR; cbdepth[sp] = depth; nblk++; blk[sp] = nblk
+        models[nblk] = 0; modelok[nblk] = 0
+      }
+      if (sp > 0 && t ~ /^model[[:space:]]*:/) {
+        models[blk[sp]]++
+        if (t == "model: page.languageOptions") modelok[blk[sp]]++
+      }
+      if (t == "text: modelData.name") {
+        hits++; hitline = NR; hitblk = (sp > 0 ? blk[sp] : 0)
+      }
+      n = gsub(/\{/, "{"); m = gsub(/\}/, "}"); depth += n - m
+      while (sp > 0 && depth <= cbdepth[sp]) sp--
+    }
+    END {
+      printf "%d %d %d %d %d\n", hits + 0, hitline + 0, props + 0,
+        (hitblk ? models[hitblk] : -1), (hitblk ? modelok[hitblk] : -1)
+    }')"
+  read -r q21_n q21_line q21_props q21_models q21_modelok <<EOF
+$q21_res
+EOF
+  q21_key="$q21_rel:$q21_line: "
+  q21_hitn=$(printf '%s\n' "$qml02_hits" | grep -cF "$q21_key")
+  if [ "$q21_n" != "1" ]; then
+    q21_bad "$q21_rel must have exactly one line \`text: modelData.name\` (found $q21_n); the exception is written for one line and does not stretch"
+  elif [ "$q21_hitn" != "1" ]; then
+    q21_bad "the \`text: modelData.name\` line in $q21_rel must be exactly one MIT-QML-02 hit (found $q21_hitn)"
+  elif [ "$q21_models" = "-1" ]; then
+    q21_bad "the \`text: modelData.name\` line in $q21_rel is not inside a ComboBox block"
+  elif [ "$q21_models" != "1" ] || [ "$q21_modelok" != "1" ]; then
+    q21_bad "the ComboBox holding \`text: modelData.name\` in $q21_rel must have exactly one \`model:\` line and it must be \`model: page.languageOptions\` (model lines: $q21_models, matching: $q21_modelok)"
+  elif [ "$q21_props" != "1" ]; then
+    q21_bad "$q21_rel must have exactly one line \`property var languageOptions: AppSettings.languageOptions()\` (found $q21_props)"
+  else
+    qml02_hits="$(printf '%s\n' "$qml02_hits" | grep -vF "$q21_key")"
+    echo "note: MIT-QML-21(a) -- one MIT-QML-02 hit excepted at $q21_rel:$q21_line (language endonyms)"
+  fi
+fi
+
 if [ -n "$qml02_hits" ]; then
   echo "FAIL: MIT-QML-02 -- record string bound to a component without textFormat"
   echo "$qml02_hits"

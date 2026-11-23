@@ -798,6 +798,18 @@
         <source>About and privacy</source>
         <translation>Acerca de y privacidad</translation>
     </message>
+    <message>
+        <source>Language</source>
+        <translation>Idioma</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Predeterminado del sistema</translation>
+    </message>
+    <message>
+        <source>The new language is used after you close and reopen the app.</source>
+        <translation>El nuevo idioma se usará cuando cierres y vuelvas a abrir la aplicación.</translation>
+    </message>
 </context>
 <context>
     <name>StatusBanner</name>

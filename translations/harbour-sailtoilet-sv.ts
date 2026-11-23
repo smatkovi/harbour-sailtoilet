@@ -798,6 +798,18 @@
         <source>Display</source>
         <translation>Visning</translation>
     </message>
+    <message>
+        <source>Language</source>
+        <translation>Språk</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Systemstandard</translation>
+    </message>
+    <message>
+        <source>The new language is used after you close and reopen the app.</source>
+        <translation>Det nya språket används när du stänger och öppnar appen igen.</translation>
+    </message>
 </context>
 <context>
     <name>StatusBanner</name>

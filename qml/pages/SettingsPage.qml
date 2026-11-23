@@ -14,7 +14,10 @@ import "../components"
 //
 // Nothing here is bound to record text: the remorse text, TextSwitch and
 // ComboBox have no textFormat, so every string is a qsTr() literal or a
-// number.
+// number. The one exception is the language names in the Language menu:
+// they are constant endonyms from C++ (AppSettings.languageOptions()),
+// never translated and never record data, and tst_applanguage pins them
+// (MIT-QML-21(a), OQ-88).
 Page {
     id: page
 
@@ -24,6 +27,20 @@ Page {
     // the storage worker asynchronously and start as unknown.
     property int cacheRecordCount: -1
     property double cacheBytes: -1
+
+    // Read once: the table is constant for the life of the app.
+    property var languageOptions: AppSettings.languageOptions()
+
+    // ComboBox index for a language code: 0 is "System default", then the
+    // table order. An unknown code falls back to 0. The code is passed in
+    // so the binding re-evaluates when AppSettings.language changes.
+    function languageIndex(code) {
+        for (var i = 0; i < languageOptions.length; i++) {
+            if (languageOptions[i].code === code)
+                return i + 1
+        }
+        return 0
+    }
 
     onStatusChanged: {
         if (status === PageStatus.Active)
@@ -163,6 +180,37 @@ Page {
                         onClicked: AppSettings.units = AppSettings.Imperial
                     }
                 }
+            }
+
+            // Takes effect at the next start; picking one does nothing else.
+            ComboBox {
+                label: qsTr("Language")
+                currentIndex: page.languageIndex(AppSettings.language)
+
+                menu: ContextMenu {
+                    MenuItem {
+                        text: qsTr("System default")
+                        onClicked: AppSettings.language = "system"
+                    }
+                    Repeater {
+                        model: page.languageOptions
+                        MenuItem {
+                            text: modelData.name
+                            onClicked: AppSettings.language = modelData.code
+                        }
+                    }
+                }
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: AppSettings.language !== AppSettings.runningLanguage
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("The new language is used after you close and reopen the app.")
             }
 
             SectionHeader {

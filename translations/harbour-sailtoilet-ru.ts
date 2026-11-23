@@ -802,6 +802,18 @@
         <source>About and privacy</source>
         <translation>О приложении и конфиденциальность</translation>
     </message>
+    <message>
+        <source>Language</source>
+        <translation>Язык</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Как в системе</translation>
+    </message>
+    <message>
+        <source>The new language is used after you close and reopen the app.</source>
+        <translation>Новый язык будет применён после того, как вы закроете и снова откроете приложение.</translation>
+    </message>
 </context>
 <context>
     <name>StatusBanner</name>
