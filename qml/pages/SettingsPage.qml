@@ -183,9 +183,20 @@ Page {
             }
 
             // Takes effect at the next start; picking one does nothing else.
+            // Silica's ComboBox assigns currentIndex itself when an item is
+            // picked, which breaks a declarative binding; the Connections
+            // below re-applies the index whenever the setting changes, so
+            // "Clear all data" (resetAll() -> "system") shows here too.
             ComboBox {
+                id: languageCombo
+
                 label: qsTr("Language")
                 currentIndex: page.languageIndex(AppSettings.language)
+
+                Connections {
+                    target: AppSettings
+                    onLanguageChanged: languageCombo.currentIndex = page.languageIndex(AppSettings.language)
+                }
 
                 menu: ContextMenu {
                     MenuItem {
