@@ -95,7 +95,8 @@ private:
     // Sends one plain-http GET through a raw, proxy-less QNAM to an
     // in-process server on 127.0.0.1 and returns the Accept-Language value
     // as it arrived on the wire (empty if absent). Fails the test on timeout.
-    void sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *value, bool *present);
+    void sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *value, int *lineCount);
+    static int acceptLanguageCount(const QNetworkRequest &request);
 
     EverythingTranslator *m_translator;
     QLocale m_savedLocale;
@@ -525,21 +526,35 @@ void TstNetworkPolicy::acceptLanguageIsFixed()
     QNetworkReply *tile = na.get(tileUrl(), NetworkPolicy::TileChannel, 4096, 5000);
     QVERIFY(tile);
     QCOMPARE(tile->request().rawHeader("Accept-Language"), QByteArray("en"));
+    // MIT-NET-13(a): the header is in the request exactly once.
+    QCOMPARE(acceptLanguageCount(tile->request()), 1);
     QCOMPARE(tile->request().rawHeader("User-Agent"), QByteArray("ua/1"));
 
     QNetworkReply *search = na.post(overpassUrl(), NetworkPolicy::OverpassChannel,
                                     QByteArray("data=x"), 4096, 5000);
     QVERIFY(search);
     QCOMPARE(search->request().rawHeader("Accept-Language"), QByteArray("en"));
+    QCOMPARE(acceptLanguageCount(search->request()), 1);
     QCOMPARE(search->request().rawHeader("User-Agent"), QByteArray("ua/1"));
 
     na.abortAll();
 }
 
-void TstNetworkPolicy::sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *value, bool *present)
+int TstNetworkPolicy::acceptLanguageCount(const QNetworkRequest &request)
+{
+    int n = 0;
+    const QList<QByteArray> names = request.rawHeaderList();
+    for (int i = 0; i < names.size(); ++i) {
+        if (names.at(i).toLower() == "accept-language")
+            ++n;
+    }
+    return n;
+}
+
+void TstNetworkPolicy::sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *value, int *lineCount)
 {
     *value = QByteArray();
-    *present = false;
+    *lineCount = 0;
 
     QTcpServer server;
     QVERIFY(server.listen(QHostAddress::LocalHost, 0));
@@ -585,7 +600,7 @@ void TstNetworkPolicy::sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *
         if (colon <= 0) continue;
         if (line.left(colon).trimmed().toLower() == "accept-language") {
             *value = line.mid(colon + 1).trimmed();
-            *present = true;
+            ++*lineCount;
         }
     }
 }
@@ -594,18 +609,19 @@ void TstNetworkPolicy::qtKeepsAnAppSetAcceptLanguage()
 {
     // MIT-NET-13(c): a regression test of Qt, not of the app. Qt keeps an
     // application-set language header as is, and fills an unset one itself
-    // (which is why NetworkAccess must set it).
+    // (which is why NetworkAccess must set it). Exactly ONE header line must
+    // arrive: Qt appending its own value next to the app's would give two.
     QByteArray value;
-    bool present = false;
+    int lines = 0;
 
-    sendAndCaptureAcceptLanguage(true, &value, &present);
+    sendAndCaptureAcceptLanguage(true, &value, &lines);
     if (QTest::currentTestFailed()) return;
-    QVERIFY(present);
+    QCOMPARE(lines, 1);
     QCOMPARE(value, QByteArray("en"));
 
-    sendAndCaptureAcceptLanguage(false, &value, &present);
+    sendAndCaptureAcceptLanguage(false, &value, &lines);
     if (QTest::currentTestFailed()) return;
-    QVERIFY(present);
+    QCOMPARE(lines, 1);
     QVERIFY(!value.isEmpty());
 }
 
