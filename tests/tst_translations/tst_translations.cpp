@@ -18,7 +18,16 @@
 // Unfinished messages are allowed: sailfishapp_i18n runs lrelease
 // -nounfinished, so they show English. The test prints how many there are.
 // The English file's plural messages must be finished with both forms, or the
-// device shows a literal "(s)".
+// device shows a literal "(s)", and every finished English message is held to
+// the same content rules as a finished translation (MIT-QML-21(b)): the
+// English catalogue is installed above the system translator, so its text is
+// what an English or a partly translated choice shows.
+//
+// The in-app language table (src/app/AppLanguage, FR-54/ADR-066) is tied to
+// the shipped files in both directions (AC-21.12): one file per table code
+// and one code per file, with the table's .qm base names naming those files,
+// and AppLanguage::ownContexts() is exactly the English file's contexts
+// (MIT-QML-21(d)).
 
 #include <QtTest>
 #include <QDir>
@@ -28,6 +37,8 @@
 #include <QString>
 #include <QStringList>
 #include <QXmlStreamReader>
+
+#include "AppLanguage.h"
 
 #include "support/BakedPaths.h"   // guards the baked source path
 #include "support/TestWiring.h"
@@ -48,6 +59,7 @@ struct Message {
 
 struct TsFile {
     QString language;
+    QStringList contexts;              // every <context><name>, in file order
     QMap<QString, Message> messages;   // key: context \x1f source \x1f comment
     QString error;
 };
@@ -83,6 +95,7 @@ TsFile parseTs(const QString &path)
                 ts.language = xml.attributes().value(QLatin1String("language")).toString();
             } else if (name == QLatin1String("name") && !inMessage) {
                 context = xml.readElementText();
+                ts.contexts << context;
             } else if (name == QLatin1String("message")) {
                 inMessage = true;
                 source.clear();
@@ -211,6 +224,32 @@ QString contentProblem(const QString &context, const QString &source,
     return QString();
 }
 
+// The items of `a` that are not in `b`, sorted. QSet::fromList / toSet are
+// avoided: deprecated on newer host Qt 5, which --werror would reject.
+QStringList missingFrom(const QStringList &a, const QStringList &b)
+{
+    QStringList out;
+    for (const QString &x : a) {
+        if (!b.contains(x) && !out.contains(x))
+            out << x;
+    }
+    out.sort();
+    return out;
+}
+
+// "" when `want` and `have` hold the same items, else both directions named.
+QString setDifference(const QString &wantName, const QStringList &want,
+                      const QString &haveName, const QStringList &have)
+{
+    const QStringList notInHave = missingFrom(want, have);
+    const QStringList notInWant = missingFrom(have, want);
+    if (notInHave.isEmpty() && notInWant.isEmpty())
+        return QString();
+    return QStringLiteral("in %1 but not in %2: [%3]; in %2 but not in %1: [%4]")
+        .arg(wantName, haveName, notInHave.join(QStringLiteral(", ")),
+             notInWant.join(QStringLiteral(", ")));
+}
+
 } // namespace
 
 class tst_translations : public QObject
@@ -220,6 +259,9 @@ class tst_translations : public QObject
 private slots:
     void initTestCase();
     void everyFileIsListedInThePro();
+    void languageTableMatchesShippedFiles();
+    void ownContextsAreTheSourceFileContexts();
+    void sourceFileFinishedMessagesPassContentRules();
     void sourceFilePluralsAreFinished();
     void translationsMatchTheSource_data();
     void translationsMatchTheSource();
@@ -227,6 +269,7 @@ private slots:
 
 private:
     QStringList tsFiles() const;
+    QStringList proTranslations() const;
     BakedPaths::Manifest m_manifest;
     TsFile m_source;
 };
@@ -252,11 +295,13 @@ QStringList tst_translations::tsFiles() const
         .entryList(QStringList() << QStringLiteral("*.ts"), QDir::Files, QDir::Name);
 }
 
-void tst_translations::everyFileIsListedInThePro()
+// The file names in the .pro's TRANSLATIONS assignment, with its backslash
+// continuation lines, sorted. Empty if the .pro cannot be read.
+QStringList tst_translations::proTranslations() const
 {
     QFile pro(repoRoot() + QLatin1String("/harbour-sailtoilet.pro"));
-    QVERIFY(pro.open(QIODevice::ReadOnly | QIODevice::Text));
-    // The TRANSLATIONS assignment, with its backslash continuation lines.
+    if (!pro.open(QIODevice::ReadOnly | QIODevice::Text))
+        return QStringList();
     QStringList listed;
     bool inList = false;
     for (const QString &raw : QString::fromUtf8(pro.readAll()).split(QLatin1Char('\n'))) {
@@ -273,7 +318,105 @@ void tst_translations::everyFileIsListedInThePro()
             inList = false;
     }
     listed.sort();
+    return listed;
+}
+
+void tst_translations::everyFileIsListedInThePro()
+{
+    const QStringList listed = proTranslations();
+    QVERIFY2(!listed.isEmpty(), "no TRANSLATIONS entries read from harbour-sailtoilet.pro");
     QCOMPARE(listed, tsFiles());
+}
+
+// AC-21.12: the language table and the shipped catalogues name each other.
+void tst_translations::languageTableMatchesShippedFiles()
+{
+    const QStringList codes = AppLanguage::codes();
+    QVERIFY2(codes.contains(QStringLiteral("en")), "AppLanguage::codes() has no \"en\"");
+
+    // The file each code implies by libsailfishapp's naming, and the file the
+    // table's own .qm base-name literal names.
+    QStringList implied, byBaseName;
+    implied << QLatin1String(kSourceFile);
+    for (const QString &c : codes) {
+        if (c != QLatin1String("en"))
+            implied << QStringLiteral("harbour-sailtoilet-%1.ts").arg(c);
+        const char *base = AppLanguage::qmBaseName(c);
+        QVERIFY2(base, qPrintable(QStringLiteral("qmBaseName(\"%1\") is null").arg(c)));
+        const QString file = QString::fromLatin1(base) + QLatin1String(".ts");
+        const QString want = c == QLatin1String("en")
+            ? QString::fromLatin1(kSourceFile)
+            : QStringLiteral("harbour-sailtoilet-%1.ts").arg(c);
+        QVERIFY2(file == want,
+                 qPrintable(QStringLiteral("qmBaseName(\"%1\") names %2, not %3")
+                                .arg(c, file, want)));
+        byBaseName << file;
+    }
+    QVERIFY2(!AppLanguage::qmBaseName(QLatin1String(AppLanguage::kSystem)),
+             "qmBaseName(\"system\") must be null");
+
+    const QStringList listed = proTranslations();
+    QVERIFY2(!listed.isEmpty(), "no TRANSLATIONS entries read from harbour-sailtoilet.pro");
+    QString diff = setDifference(QStringLiteral("the language table"), implied,
+                                 QStringLiteral("the .pro's TRANSLATIONS"), listed);
+    QVERIFY2(diff.isEmpty(), qPrintable(diff));
+    diff = setDifference(QStringLiteral("the language table"), implied,
+                         QStringLiteral("translations/*.ts on disk"), tsFiles());
+    QVERIFY2(diff.isEmpty(), qPrintable(diff));
+    diff = setDifference(QStringLiteral("the table's qmBaseName() files"), byBaseName,
+                         QStringLiteral("the .pro's TRANSLATIONS"), listed);
+    QVERIFY2(diff.isEmpty(), qPrintable(diff));
+    QCOMPARE(codes.size(), listed.size());   // no duplicate code
+}
+
+// MIT-QML-21(d): OwnContextFallback answers exactly the app's own contexts.
+void tst_translations::ownContextsAreTheSourceFileContexts()
+{
+    const QStringList own = AppLanguage::ownContexts();
+    QVERIFY2(!m_source.contexts.isEmpty(), "no <context> parsed from the English file");
+    const QString diff = setDifference(QStringLiteral("AppLanguage::ownContexts()"), own,
+                                       QStringLiteral("translations/harbour-sailtoilet.ts"),
+                                       m_source.contexts);
+    QVERIFY2(diff.isEmpty(), qPrintable(diff));
+    QVERIFY2(missingFrom(own, QStringList()).size() == own.size(),
+             "AppLanguage::ownContexts() lists a context twice");
+    qDebug("%d own context(s), equal to the English file's", int(own.size()));
+}
+
+// MIT-QML-21(b): a finished English message is shown as-is under every
+// non-system choice, so it is held to the translation content rules.
+void tst_translations::sourceFileFinishedMessagesPassContentRules()
+{
+    int finished = 0, checkedForms = 0, finishedInFile = 0;
+    for (auto it = m_source.messages.constBegin(); it != m_source.messages.constEnd(); ++it) {
+        if (it->type.isEmpty())
+            ++finishedInFile;
+    }
+    for (auto it = m_source.messages.constBegin(); it != m_source.messages.constEnd(); ++it) {
+        const QString where = keyText(it.key());
+        QVERIFY2(it->type.isEmpty() || it->type == QLatin1String("unfinished"),
+                 qPrintable(QStringLiteral("%1 is \"%2\" (run lupdate -no-obsolete): %3")
+                                .arg(QLatin1String(kSourceFile), it->type, where)));
+        if (!it->type.isEmpty())
+            continue;
+        ++finished;
+        const QString context = it.key().section(QChar(0x1f), 0, 0);
+        const QString source = it.key().section(QChar(0x1f), 1, 1);
+        QVERIFY2(!it->forms.isEmpty(),
+                 qPrintable(QStringLiteral("finished message has no form: %1").arg(where)));
+        for (const QString &f : it->forms) {
+            ++checkedForms;
+            const QString problem = contentProblem(context, source, f, it->numerus);
+            QVERIFY2(problem.isEmpty(),
+                     qPrintable(QStringLiteral("%1: %2: %3 -> \"%4\"")
+                                    .arg(QLatin1String(kSourceFile), problem, where, f)));
+        }
+    }
+    QCOMPARE(finished, finishedInFile);
+    QVERIFY2(finished > 0,
+             "the English file has no finished message, so MIT-QML-21(b) checked nothing");
+    qDebug("%s: %d finished message(s), %d form(s) checked against the content rules",
+           kSourceFile, finished, checkedForms);
 }
 
 void tst_translations::sourceFilePluralsAreFinished()
