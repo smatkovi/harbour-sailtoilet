@@ -206,6 +206,9 @@ Page {
                     Repeater {
                         model: page.languageOptions
                         MenuItem {
+                            // MenuItem is a Silica Label: render the endonym
+                            // as plain text, never as markup.
+                            textFormat: Text.PlainText
                             text: modelData.name
                             onClicked: AppSettings.language = modelData.code
                         }
