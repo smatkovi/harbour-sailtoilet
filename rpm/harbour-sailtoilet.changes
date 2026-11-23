@@ -1,4 +1,4 @@
-* Mon Nov 23 2026 Linuxman <linuxtoxa@proton.me> - 1.9.0-1
+* Mon Nov 23 2026 Linuxman <linuxtoxa@proton.me> - 1.9.1-1
 - Added: Spanish, Russian and Swedish translations. Thanks to eson57 for
   the Swedish translation, also credited on the About page.
 - Added: choose the app's language in Settings: System default (follows
@@ -8,6 +8,8 @@
   "Clear all data" sets the language back to System default.
 - Changed: searches and map downloads no longer tell the servers your
   phone's language; every copy of the app sends the same fixed value.
+- Fixed: in Settings, the "Clear saved results" and "Clear all data"
+  rows no longer overlap when their description wraps onto more lines.
 
 * Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.11-1
 - Fixed: "Clear saved results" and "Clear all data" broke the Settings

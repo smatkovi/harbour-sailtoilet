@@ -250,12 +250,18 @@ Page {
                 id: clearCacheItem
 
                 width: parent.width
-                contentHeight: Theme.itemSizeMedium
+                // Grows with the description: translations wrap it to two or
+                // three lines, and a fixed height let it spill over the
+                // neighbouring row.
+                contentHeight: Math.max(Theme.itemSizeMedium,
+                                        clearCacheColumn.height + 2 * Theme.paddingMedium)
 
                 onClicked: remorseAction(qsTr("Clearing saved results"),
                                          function() { ToiletSearch.clearCache() })
 
                 Column {
+                    id: clearCacheColumn
+
                     anchors {
                         left: parent.left
                         right: parent.right
@@ -291,12 +297,18 @@ Page {
                 id: clearAllItem
 
                 width: parent.width
-                contentHeight: Theme.itemSizeMedium
+                // Grows with the description: translations wrap it to two or
+                // three lines, and a fixed height let it spill over the
+                // neighbouring row.
+                contentHeight: Math.max(Theme.itemSizeMedium,
+                                        clearAllColumn.height + 2 * Theme.paddingMedium)
 
                 onClicked: remorseAction(qsTr("Clearing everything"),
                                          function() { ToiletSearch.clearAllData() })
 
                 Column {
+                    id: clearAllColumn
+
                     anchors {
                         left: parent.left
                         right: parent.right
@@ -336,8 +348,10 @@ Page {
 
                 Label {
                     x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
                     anchors.verticalCenter: parent.verticalCenter
                     textFormat: Text.PlainText
+                    truncationMode: TruncationMode.Fade
                     color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
                     text: qsTr("About and privacy")
                 }
