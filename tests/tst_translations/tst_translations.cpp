@@ -462,10 +462,14 @@ QString enclosingTrOwner(const QString &blank, int pos)
 {
     static const QRegularExpression typeHead(QStringLiteral(
         "\\b(?:class|struct|union)\\s+((?:\\w+\\s+)*\\w+)\\s*(?::[^{;()]*)?$"));
+    // Read against the header up to its first '(' only, so a qualified call
+    // in a default argument or an initializer list is never taken for it.
     static const QRegularExpression memberDef(QStringLiteral(
-        "(\\w+)\\s*::\\s*(?:~\\s*)?(?:operator\\b[^(]*|\\w+)\\s*\\("));
+        "((?:\\w+\\s*::\\s*)*\\w+)\\s*::\\s*(?:~\\s*)?(?:operator\\b.*|\\w+)\\s*$"));
     static const QRegularExpression scopeHead(QStringLiteral(
         "^(?:inline\\s+)?(?:namespace\\b|extern\\b|enum\\b)"));
+    static const QRegularExpression namedNamespace(QStringLiteral(
+        "^(?:inline\\s+)?namespace\\s+(\\w+(?:\\s*::\\s*\\w+)*)\\s*$"));
     QStringList headers;
     int headerStart = 0;
     for (int i = 0; i < pos && i < blank.size(); ++i) {
@@ -481,6 +485,9 @@ QString enclosingTrOwner(const QString &blank, int pos)
             headerStart = i + 1;
         }
     }
+    // Named namespaces and outer classes are part of lupdate's context
+    // (ns::X, Outer::X), so they are kept and the result compared whole.
+    QStringList scopes;
     QString owner;
     bool inFunction = false;
     for (QString h : headers) {
@@ -493,11 +500,22 @@ QString enclosingTrOwner(const QString &blank, int pos)
         h = kept.join(QLatin1Char(' ')).simplified();
         h.remove(QRegularExpression(QStringLiteral("^(?:(?:public|protected|private)"
                                                    "(?:\\s+(?:slots|Q_SLOTS))?\\s*:(?!:)\\s*)+")));
-        if (!inFunction && scopeHead.match(h).hasMatch())
+        if (!inFunction && scopeHead.match(h).hasMatch()) {
+            const QRegularExpressionMatch ns = namedNamespace.match(h);
+            if (ns.hasMatch())
+                scopes << ns.captured(1).remove(QLatin1Char(' '));
             continue;
+        }
         const QRegularExpressionMatch t = typeHead.match(h);
         if (t.hasMatch()) {
-            owner = t.captured(1).split(QLatin1Char(' ')).last();
+            QStringList words = t.captured(1).split(QLatin1Char(' '));
+            words.removeAll(QStringLiteral("final"));
+            const QString name = words.isEmpty() ? QString() : words.last();
+            if (inFunction)
+                scopes = QStringList();   // a local class: lupdate names it alone
+            if (!owner.isEmpty() && !inFunction)
+                scopes << owner;          // nested class: Outer::Inner
+            owner = name;
             inFunction = false;
             continue;
         }
@@ -505,12 +523,16 @@ QString enclosingTrOwner(const QString &blank, int pos)
             continue;   // a block inside a function body: if/for/lambda/initializer
         inFunction = true;
         if (owner.isEmpty()) {
-            const QRegularExpressionMatch d = memberDef.match(h);
+            const int paren = h.indexOf(QLatin1Char('('));
+            const QRegularExpressionMatch d = memberDef.match(paren < 0 ? QString() : h.left(paren));
             if (d.hasMatch())
-                owner = d.captured(1);
+                owner = d.captured(1).remove(QLatin1Char(' '));
         }
     }
-    return owner;
+    if (owner.isEmpty())
+        return owner;
+    scopes << owner;
+    return scopes.join(QStringLiteral("::"));
 }
 
 // The names of every class/struct in `blank` (comment- and string-free code)
@@ -524,7 +546,9 @@ QStringList qObjectClasses(const QString &blank)
     QRegularExpressionMatchIterator it = head.globalMatch(blank);
     while (it.hasNext()) {
         const QRegularExpressionMatch m = it.next();
-        const QString name = m.captured(1).split(QRegularExpression(QStringLiteral("\\s+"))).last();
+        QStringList words = m.captured(1).split(QRegularExpression(QStringLiteral("\\s+")));
+        words.removeAll(QStringLiteral("final"));
+        const QString name = words.isEmpty() ? QString() : words.last();
         int depth = 0;
         QString body;
         for (int i = m.capturedEnd() - 1; i < blank.size(); ++i) {
@@ -724,10 +748,14 @@ SourceScan scanSourceContexts(const QString &root)
 
 // The words of every CONFIG +=/*= line in a .pro text (# comments dropped,
 // backslash continuations joined), minus the words of every CONFIG -= line.
+// A plain CONFIG = clears what came before. Scoped one-liners
+// (`release:CONFIG += x`, `CONFIG(release, debug|release): CONFIG += x`) count
+// as if unscoped: either branch can be the one the device build takes.
 QStringList proConfigWords(const QString &proText)
 {
     QStringList added, removed;
-    static const QRegularExpression assign(QStringLiteral("^CONFIG\\s*([-+*]?=)(.*)$"));
+    static const QRegularExpression assign(QStringLiteral(
+        "^(?:[^=#]*:\\s*)?CONFIG\\s*([-+*]?=)(.*)$"));
     QStringList *into = nullptr;
     for (const QString &raw : proText.split(QLatin1Char('\n'))) {
         QString line = raw;
@@ -742,6 +770,10 @@ QStringList proConfigWords(const QString &proText)
             const QRegularExpressionMatch m = assign.match(line);
             if (!m.hasMatch())
                 continue;
+            if (m.captured(1) == QLatin1String("=")) {
+                added.clear();
+                removed.clear();
+            }
             into = m.captured(1) == QLatin1String("-=") ? &removed : &added;
             rest = m.captured(2);
         }
