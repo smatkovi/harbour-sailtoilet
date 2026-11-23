@@ -33,6 +33,7 @@ CONFIG(release, debug|release) {
 SOURCES += \
     src/main.cpp \
     src/app/AppGraph.cpp \
+    src/app/AppLanguage.cpp \
     src/app/AppPaths.cpp \
     src/app/AppSettings.cpp \
     src/app/BuildInfo.cpp \
@@ -66,6 +67,7 @@ SOURCES += \
 
 HEADERS += \
     src/app/AppGraph.h \
+    src/app/AppLanguage.h \
     src/app/AppPaths.h \
     src/app/AppSettings.h \
     src/app/BuildInfo.h \
