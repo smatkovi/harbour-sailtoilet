@@ -450,6 +450,69 @@ QString qualifierBefore(const QString &blank, int pos)
     return QString(QLatin1String(""));
 }
 
+// The class whose scope lupdate gives an unqualified tr() at `pos`: walking
+// the open braces from the outermost inward, skipping namespace, extern and
+// enum blocks, the owner is the name of a class/struct/union block, or the
+// qualifier X of an `X::f(` function-definition header (an out-of-line
+// member). Inside a function body, only a local class/struct changes the
+// owner; control-flow headers are not read (they may contain calls such as
+// QString::number(). Empty means no class owns the call (a free function or
+// a file-scope initializer), which lupdate cannot attribute to the file.
+QString enclosingTrOwner(const QString &blank, int pos)
+{
+    static const QRegularExpression typeHead(QStringLiteral(
+        "\\b(?:class|struct|union)\\s+((?:\\w+\\s+)*\\w+)\\s*(?::[^{;()]*)?$"));
+    static const QRegularExpression memberDef(QStringLiteral(
+        "(\\w+)\\s*::\\s*(?:~\\s*)?(?:operator\\b[^(]*|\\w+)\\s*\\("));
+    static const QRegularExpression scopeHead(QStringLiteral(
+        "^(?:inline\\s+)?(?:namespace\\b|extern\\b|enum\\b)"));
+    QStringList headers;
+    int headerStart = 0;
+    for (int i = 0; i < pos && i < blank.size(); ++i) {
+        const QChar c = blank.at(i);
+        if (c == QLatin1Char('{')) {
+            headers.append(blank.mid(headerStart, i - headerStart));
+            headerStart = i + 1;
+        } else if (c == QLatin1Char('}')) {
+            if (!headers.isEmpty())
+                headers.removeLast();
+            headerStart = i + 1;
+        } else if (c == QLatin1Char(';')) {
+            headerStart = i + 1;
+        }
+    }
+    QString owner;
+    bool inFunction = false;
+    for (QString h : headers) {
+        // Drop preprocessor lines and access labels, then normalise space.
+        QStringList kept;
+        for (const QString &line : h.split(QLatin1Char('\n'))) {
+            if (!line.trimmed().startsWith(QLatin1Char('#')))
+                kept << line;
+        }
+        h = kept.join(QLatin1Char(' ')).simplified();
+        h.remove(QRegularExpression(QStringLiteral("^(?:(?:public|protected|private)"
+                                                   "(?:\\s+(?:slots|Q_SLOTS))?\\s*:(?!:)\\s*)+")));
+        if (!inFunction && scopeHead.match(h).hasMatch())
+            continue;
+        const QRegularExpressionMatch t = typeHead.match(h);
+        if (t.hasMatch()) {
+            owner = t.captured(1).split(QLatin1Char(' ')).last();
+            inFunction = false;
+            continue;
+        }
+        if (inFunction)
+            continue;   // a block inside a function body: if/for/lambda/initializer
+        inFunction = true;
+        if (owner.isEmpty()) {
+            const QRegularExpressionMatch d = memberDef.match(h);
+            if (d.hasMatch())
+                owner = d.captured(1);
+        }
+    }
+    return owner;
+}
+
 // The names of every class/struct in `blank` (comment- and string-free code)
 // with Q_OBJECT at its own brace depth.
 QStringList qObjectClasses(const QString &blank)
@@ -544,6 +607,18 @@ SourceScan scanSourceContexts(const QString &root)
         const bool cpp = rel.startsWith(QLatin1String("src/"));
         const QString base = QFileInfo(rel).baseName();
         QStringList *contexts = cpp ? &scan.cppContexts : &scan.qmlContexts;
+        if (cpp) {
+            // A non-QObject class with its own tr() context: not used by the
+            // app, and the scan would not see the context it declares.
+            static const QRegularExpression declareTr(QStringLiteral(
+                "\\bQ_DECLARE_TR_FUNCTIONS\\s*\\("));
+            const QRegularExpressionMatch d = declareTr.match(s.blank);
+            if (d.hasMatch())
+                scan.failures << QStringLiteral("%1:%2: Q_DECLARE_TR_FUNCTIONS( declares a "
+                                                "translation context outside the Q_OBJECT "
+                                                "classes; use a Q_OBJECT class's X::tr")
+                                     .arg(rel).arg(lineAt(s.code, d.capturedStart()));
+        }
         QRegularExpressionMatchIterator it = (cpp ? cppCall : qmlCall).globalMatch(s.blank);
         while (it.hasNext()) {
             const QRegularExpressionMatch m = it.next();
@@ -610,7 +685,19 @@ SourceScan scanSourceContexts(const QString &root)
             }
             // tr / trUtf8 / QT_TR_NOOP*.
             if (qual.isEmpty()) {
-                if (qobjectClasses.contains(base))
+                // lupdate takes the context from the enclosing class, not
+                // from the file name: the file's base name is the context
+                // only if the call really sits in that class's scope.
+                const QString owner = enclosingTrOwner(s.blank, m.capturedStart(1));
+                if (owner != base)
+                    scan.failures << where + QStringLiteral(" is unqualified inside the scope of "
+                                                            "\"%1\", not of \"%2\"; lupdate would "
+                                                            "use that context; use an explicit "
+                                                            "context (X::tr)")
+                                                 .arg(owner.isEmpty()
+                                                          ? QStringLiteral("no class") : owner,
+                                                      base);
+                else if (qobjectClasses.contains(base))
                     addUnique(contexts, base);
                 else
                     scan.failures << where + QStringLiteral(" is unqualified, but \"%1\" names no "
