@@ -2,11 +2,13 @@
 // harbour-sailtide (MIT licence, same author).
 
 #include "AppSettings.h"
+#include "AppLanguage.h"
 #include "AppPaths.h"
 #include "Logging.h"
 
 #include <QFile>
 #include <QVariant>
+#include <QVariantMap>
 
 #include <cmath>
 
@@ -19,6 +21,7 @@ namespace {
 const char kKeySchema[]            = "schema/version";
 const char kKeyRadius[]            = "search/radiusMetres";
 const char kKeyUnits[]             = "display/units";
+const char kKeyLanguage[]          = "display/language";
 const char kKeyFilterWheelchair[]  = "filters/wheelchair";
 const char kKeyFilterChanging[]    = "filters/changingTable";
 const char kKeyFilterFree[]        = "filters/free";
@@ -62,6 +65,19 @@ AppSettings::AppSettings(QObject *parent)
     , m_settings(AppPaths::settingsPath(), QSettings::IniFormat)
 {
     enforceSchema();
+    // After enforceSchema(), so a wiped file reads as "system", which is
+    // what readStartupLanguage() predicted for main.cpp.
+    m_runningLanguage = language();
+}
+
+// True when the stored schema stamp is present but is not kSchemaVersion,
+// i.e. exactly when enforceSchema() would wipe the file.
+static bool schemaMismatch(const QVariant &stored)
+{
+    if (!stored.isValid()) return false;
+    bool ok = false;
+    const int v = stored.toInt(&ok);
+    return !ok || v != AppSettings::kSchemaVersion;
 }
 
 // A file written by a different schema version is not migrated or partially
@@ -76,9 +92,7 @@ void AppSettings::enforceSchema()
         sync();
         return;
     }
-    bool ok = false;
-    const int v = stored.toInt(&ok);
-    if (!ok || v != kSchemaVersion) {
+    if (schemaMismatch(stored)) {
         qCWarning(lcApp, "settings schema mismatch; resetting to defaults");
         resetAll();
     }
@@ -285,6 +299,61 @@ void AppSettings::clearLastCentre()
     emit lastCentreChanged();
 }
 
+// ---- language (FR-54, ADR-066) --------------------------------------
+
+QString AppSettings::language() const
+{
+    return AppLanguage::fromStored(m_settings.value(QLatin1String(kKeyLanguage)));
+}
+
+void AppSettings::setLanguage(const QString &code)
+{
+    if (!AppLanguage::isChoice(code)) {
+        qCWarning(lcApp, "rejected unknown language value");   // never the value
+        return;
+    }
+    if (language() == code) return;
+    if (code == QLatin1String(AppLanguage::kSystem)) {
+        // Removed, not written: a default file stays identical to one from
+        // a build without this key.
+        m_settings.remove(QLatin1String(kKeyLanguage));
+    } else {
+        m_settings.setValue(QLatin1String(kKeyLanguage), code);
+    }
+    // Only the next start reads it, so it must be on disk now.
+    sync();
+    emit languageChanged();
+}
+
+const QString &AppSettings::runningLanguage() const
+{
+    return m_runningLanguage;
+}
+
+QString AppSettings::readStartupLanguage()
+{
+    // MIT-STO-08(d): read-only. No setValue/remove/sync on this object, so
+    // its destructor has nothing to flush and no file is created.
+    const QSettings probe(AppPaths::settingsPath(), QSettings::IniFormat);
+    if (schemaMismatch(probe.value(QLatin1String(kKeySchema)))) {
+        return QLatin1String(AppLanguage::kSystem);
+    }
+    return AppLanguage::fromStored(probe.value(QLatin1String(kKeyLanguage)));
+}
+
+QVariantList AppSettings::languageOptions() const
+{
+    QVariantList out;
+    const QStringList codes = AppLanguage::codes();
+    for (int i = 0; i < codes.size(); ++i) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("code"), codes.at(i));
+        entry.insert(QStringLiteral("name"), AppLanguage::endonym(codes.at(i)));
+        out << entry;
+    }
+    return out;
+}
+
 // ---- whole-file operations -------------------------------------------
 
 void AppSettings::resetAll()
@@ -302,6 +371,9 @@ void AppSettings::resetAll()
     emit filterFreeChanged();
     emit filterOpenNowChanged();
     emit lastCentreChanged();
+    // clear() removed display/language too. runningLanguage is unchanged:
+    // the translators of this process are never swapped (OQ-89(a)).
+    emit languageChanged();
 }
 
 QStringList AppSettings::radiusOptions() const
