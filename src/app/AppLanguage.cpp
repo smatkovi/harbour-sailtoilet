@@ -84,11 +84,12 @@ bool isOwnContext(const char *context)
 // MIT-STO-08(b): the file name is always one of the table literals. The
 // empty, non-null delimiter list turns off QTranslator's fuzzy truncation
 // (a null list means "_."), so a missing file is a miss and never resolves
-// to a shorter name.
+// to a shorter name. The call is qualified so it always names QTranslator's
+// own load(), whatever the static type of the pointer.
 bool loadCatalogue(QTranslator *translator, const char *baseName, const QString &qmDir)
 {
-    return translator->load(QLatin1String(baseName), qmDir,
-                            QStringLiteral(""), QStringLiteral(".qm"));
+    return translator->QTranslator::load(QLatin1String(baseName), qmDir,
+                                         QStringLiteral(""), QStringLiteral(".qm"));
 }
 
 } // namespace
