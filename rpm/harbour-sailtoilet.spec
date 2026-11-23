@@ -1,7 +1,7 @@
 Name:       harbour-sailtoilet
 Summary:    Find public toilets nearby, from OpenStreetMap
 # Must equal VERSION in harbour-sailtoilet.pro (tools/bump-version.sh).
-Version:    1.8.12
+Version:    1.9.0
 Release:    1
 License:    GPLv3
 # Also the contact URL in the app's User-Agent (src/net/Endpoints.h);
