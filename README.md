@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/gitea/v/release/Linuxman/harbour-sailtoilet?gitea_url=https%3A%2F%2Fgitea.com&label=release)](https://gitea.com/Linuxman/harbour-sailtoilet/releases)
 [![Release build](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitea.com%2Fapi%2Fv1%2Frepos%2FLinuxman%2Fharbour-sailtoilet%2Freleases%2Flatest&query=%24.tag_name&color=brightgreen&label=release%20build&suffix=%20passing)](https://gitea.com/Linuxman/harbour-sailtoilet/actions)
 [![Harbour validator](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitea.com%2Fapi%2Fv1%2Frepos%2FLinuxman%2Fharbour-sailtoilet%2Freleases%2Flatest&query=%24.tag_name&color=brightgreen&label=Harbour%20validator&suffix=%20passed)](https://gitea.com/Linuxman/harbour-sailtoilet/actions)
-[![Tests](https://img.shields.io/badge/tests-27_suites_%C2%B7_ASan%2BUBSan-brightgreen)](tests/run-all.sh)
+[![Tests](https://img.shields.io/badge/tests-28_suites_%C2%B7_ASan%2BUBSan-brightgreen)](tests/run-all.sh)
 ![Tested on](https://img.shields.io/badge/tested_on-Jolla_Phone_2026-0a7ea4)
 ![SailfishOS](https://img.shields.io/badge/SailfishOS-5.2.0.17_%28tested%29-0a7ea4)
 ![Architecture](https://img.shields.io/badge/arch-aarch64-555)
