@@ -10,6 +10,8 @@
   phone's language; every copy of the app sends the same fixed value.
 - Fixed: in Settings, the "Clear saved results" and "Clear all data"
   rows no longer overlap when their description wraps onto more lines.
+- RPM SHA-256: b5277f384c7f129cb859f7a48787bbcf6c45d288a9d3669f438d886be64fa61a
+  harbour-sailtoilet-1.9.1-1.aarch64.rpm
 
 * Mon Nov 02 2026 Linuxman <linuxtoxa@proton.me> - 1.8.11-1
 - Fixed: "Clear saved results" and "Clear all data" broke the Settings
