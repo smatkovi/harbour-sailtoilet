@@ -58,6 +58,9 @@ jobs:
         # and tests/run-all.sh skips that suite (it belongs to the SDK).
         # libasan8/libubsan1 are gcc Recommends, not Depends, so they are
         # named explicitly or the sanitiser step fails at link time.
+        # qttools5-dev-tools is the Qt 5 lrelease (/usr/lib/qt5/bin):
+        # tst_applanguage compiles its .ts fixtures at qmake time and stops
+        # with an error, never a skip, when lrelease is missing.
         run: |
           set -eu
           export DEBIAN_FRONTEND=noninteractive
@@ -65,7 +68,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             ca-certificates git build-essential \
             qtbase5-dev qtbase5-dev-tools qtdeclarative5-dev \
-            qml-module-qtquick2 libqt5sql5-sqlite \
+            qml-module-qtquick2 libqt5sql5-sqlite qttools5-dev-tools \
             cppcheck libasan8 libubsan1
 
       - name: Fetch the commit
