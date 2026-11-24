@@ -18,6 +18,7 @@
 //   schema/version
 //   search/radiusMetres
 //   display/units
+//   display/language   (absent == "system"; see AppLanguage.h)
 //   filters/wheelchair filters/changingTable filters/free filters/openNow
 //   search/lastCentreLat search/lastCentreLon search/lastCentreManual
 //
@@ -32,7 +33,9 @@
 
 #include <QObject>
 #include <QSettings>
+#include <QString>
 #include <QStringList>
+#include <QVariantList>
 
 class AppSettings : public QObject
 {
@@ -50,6 +53,11 @@ class AppSettings : public QObject
     Q_PROPERTY(double lastCentreLat READ lastCentreLat WRITE setLastCentreLat NOTIFY lastCentreChanged)
     Q_PROPERTY(double lastCentreLon READ lastCentreLon WRITE setLastCentreLon NOTIFY lastCentreChanged)
     Q_PROPERTY(bool lastCentreManual READ lastCentreManual WRITE setLastCentreManual NOTIFY lastCentreChanged)
+
+    // FR-54 / ADR-066. `language` is the stored choice, applied at the next
+    // start; `runningLanguage` is the choice this process started with.
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+    Q_PROPERTY(QString runningLanguage READ runningLanguage CONSTANT)
 
 public:
     // Stored as the integer 0/1 under display/units.
@@ -84,6 +92,25 @@ public:
     bool lastCentreManual() const;
     void setLastCentreManual(bool manual);
 
+    // Always "system" or an AppLanguage table code: every read goes through
+    // AppLanguage::fromStored() (MIT-STO-08(a)).
+    QString language() const;
+    // Silent no-op (one fixed warning) unless AppLanguage::isChoice(code).
+    // "system" removes the key. Syncs, because the change only matters to
+    // the next start. Nothing in C++ connects to languageChanged
+    // (MIT-STO-08(e)): the running translators are never swapped.
+    void setLanguage(const QString &code);
+    // language() as read by the constructor. Never changes.
+    const QString &runningLanguage() const;
+
+    // For main.cpp, before AppGraph::build() constructs the AppSettings:
+    // the language the constructor's language() will return. Strictly
+    // read-only (MIT-STO-08(d)): opens a temporary QSettings, never writes,
+    // removes or syncs, and creates no file. Returns "system" when
+    // schema/version is present but mismatched, because the constructor
+    // will then wipe the file. Deliberately not Q_INVOKABLE and not a slot.
+    static QString readStartupLanguage();
+
     // Set both coordinates and the manual flag in one write, so hasLastCentre
     // never observes a half-updated pair. Rejects non-finite/out-of-range.
     Q_INVOKABLE void setLastCentre(double lat, double lon, bool manual);
@@ -96,6 +123,11 @@ public:
     // ("500", "1000", ...); the page formats them through UnitFormatter.
     Q_INVOKABLE QStringList radiusOptions() const;
 
+    // The 4 language choices in table order, each {code, name} with the
+    // name in the language itself (AppLanguage::endonym()). "system" is not
+    // included; the page adds its own entry for it. No side effects.
+    Q_INVOKABLE QVariantList languageOptions() const;
+
     // Flush to disk and re-assert 0600. Wired to aboutToQuit.
     Q_INVOKABLE void sync();
 
@@ -107,6 +139,7 @@ signals:
     void filterFreeChanged();
     void filterOpenNowChanged();
     void lastCentreChanged();
+    void languageChanged();
 
 private:
     bool readBool(const char *key) const;
@@ -116,6 +149,7 @@ private:
     void enforceSchema();
 
     QSettings m_settings;
+    QString m_runningLanguage;
 };
 
 #endif // SAILTOILET_APPSETTINGS_H

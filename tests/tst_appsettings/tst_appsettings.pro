@@ -8,10 +8,12 @@ TARGET = tst_appsettings
 TEMPLATE = app
 
 SOURCES += tst_appsettings.cpp \
+    ../../src/app/AppLanguage.cpp \
     ../../src/app/AppSettings.cpp \
     ../../src/app/AppPaths.cpp \
     ../../src/app/Logging.cpp
-HEADERS += ../../src/app/AppSettings.h \
+HEADERS += ../../src/app/AppLanguage.h \
+    ../../src/app/AppSettings.h \
     ../../src/app/AppPaths.h \
     ../../src/app/Logging.h
 INCLUDEPATH += ../../src/app

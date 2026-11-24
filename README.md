@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/gitea/v/release/Linuxman/harbour-sailtoilet?gitea_url=https%3A%2F%2Fgitea.com&label=release)](https://gitea.com/Linuxman/harbour-sailtoilet/releases)
 [![Release build](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitea.com%2Fapi%2Fv1%2Frepos%2FLinuxman%2Fharbour-sailtoilet%2Freleases%2Flatest&query=%24.tag_name&color=brightgreen&label=release%20build&suffix=%20passing)](https://gitea.com/Linuxman/harbour-sailtoilet/actions)
 [![Harbour validator](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitea.com%2Fapi%2Fv1%2Frepos%2FLinuxman%2Fharbour-sailtoilet%2Freleases%2Flatest&query=%24.tag_name&color=brightgreen&label=Harbour%20validator&suffix=%20passed)](https://gitea.com/Linuxman/harbour-sailtoilet/actions)
-[![Tests](https://img.shields.io/badge/tests-26_suites_%C2%B7_ASan%2BUBSan-brightgreen)](tests/run-all.sh)
+[![Tests](https://img.shields.io/badge/tests-28_suites_%C2%B7_ASan%2BUBSan-brightgreen)](tests/run-all.sh)
 ![Tested on](https://img.shields.io/badge/tested_on-Jolla_Phone_2026-0a7ea4)
 ![SailfishOS](https://img.shields.io/badge/SailfishOS-5.2.0.17_%28tested%29-0a7ea4)
 ![Architecture](https://img.shields.io/badge/arch-aarch64-555)
@@ -173,8 +173,12 @@ changelog entry.
 
 ## Translations
 
+The app is translated into Spanish, Russian and Swedish. Thanks to
+[eson57](https://gitea.com/eson57) for the Swedish translation (#9). Every
+other language shows English.
+
 ```
-lupdate src qml -ts translations/harbour-sailtoilet.ts -locations none -no-obsolete
+lupdate src qml -ts translations/*.ts -locations none -no-obsolete
 ```
 
 Scan the **directories**, not the `.pro`: the QML files are not in
@@ -187,6 +191,21 @@ has no translation of its own. Ordinary strings are left unfinished there,
 so the source text is used. **Plural strings (`%n`) need their singular
 and plural forms filled in and marked finished**, or the phone shows the
 source text with a literal "(s)".
+
+To add a language, create its file, translate every message and add it to
+`TRANSLATIONS` in `harbour-sailtoilet.pro`:
+
+```
+lupdate src qml -ts translations/harbour-sailtoilet-<lang>.ts -target-language <lang> -locations none -no-obsolete
+```
+
+`tests/tst_translations` rejects a translation file that is not named
+`harbour-sailtoilet-<lang>.ts` or not in `TRANSLATIONS`, that misses or adds
+messages, has the wrong number of plural forms, or whose finished messages
+change a placeholder, a number or a host name, or add markup. Error messages
+must stay free of digits and of `/ : @ %`. Unfinished messages are allowed
+and show in English. A new language also needs its plural-form count added
+to that test.
 
 ## Contributing and reporting problems
 

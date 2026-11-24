@@ -4,6 +4,10 @@
 #include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QLocale>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTranslator>
 #include <QUrl>
 #include <QVector>
 
@@ -22,12 +26,34 @@
 // application-wide HTTP proxy at the closed port 127.0.0.1:1 is installed:
 // hosts are never resolved and nothing leaves the machine, while the request
 // NetworkAccess built stays inspectable through QNetworkReply::request().
+namespace {
+
+// Stands in for any in-app language choice (US-21): every lookup, in every
+// context, translates to "xx". isEmpty() is false so installTranslator()
+// accepts it.
+class EverythingTranslator : public QTranslator
+{
+public:
+    explicit EverythingTranslator(QObject *parent = nullptr) : QTranslator(parent) {}
+    QString translate(const char *, const char *, const char * = nullptr, int = -1) const override
+    {
+        return QStringLiteral("xx");
+    }
+    bool isEmpty() const override { return false; }
+};
+
+} // namespace
+
 class TstNetworkPolicy : public QObject
 {
     Q_OBJECT
 
+public:
+    TstNetworkPolicy() : m_translator(nullptr), m_localeChanged(false) {}
+
 private slots:
     void initTestCase();
+    void cleanup();
 
     // --- scheme, host and URL shape -----------------------------------
     void nonHttpsSchemesAreRefused_data();
@@ -54,6 +80,9 @@ private slots:
 
     // --- NetworkAccess: User-Agent and cache attributes ---------------
     void userAgentIsExactlyTheConstructorString();
+    void acceptLanguageIsFixed_data();
+    void acceptLanguageIsFixed();
+    void qtKeepsAnAppSetAcceptLanguage();
     void cacheAttributesArePerChannel();
     void declinedRequestsReturnNullAndAreNotCounted();
     void closingTheGateAbortsTilesAndLetsTheSearchFinish();
@@ -63,6 +92,16 @@ private slots:
     void wiringPinsAreLoadBearing();
 
 private:
+    // Sends one plain-http GET through a raw, proxy-less QNAM to an
+    // in-process server on 127.0.0.1 and returns the Accept-Language value
+    // as it arrived on the wire (empty if absent). Fails the test on timeout.
+    void sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *value, int *lineCount);
+    static int acceptLanguageCount(const QNetworkRequest &request);
+
+    EverythingTranslator *m_translator;
+    QLocale m_savedLocale;
+    bool m_localeChanged;
+
     static QUrl overpassUrl() { return QUrl(QString::fromLatin1(Endpoints::kOverpassUrl)); }
     static QUrl tileUrl() { return QUrl(QStringLiteral("https://tile.openstreetmap.org/14/8800/5373.png")); }
     static NetworkPolicy openPolicy()
@@ -81,6 +120,20 @@ void TstNetworkPolicy::initTestCase()
     // closed local port means the allowlisted names are never looked up.
     QNetworkProxy::setApplicationProxy(
         QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), 1));
+}
+
+void TstNetworkPolicy::cleanup()
+{
+    // Runs after every test function, failed ones included.
+    if (m_translator) {
+        QCoreApplication::removeTranslator(m_translator);
+        delete m_translator;
+        m_translator = nullptr;
+    }
+    if (m_localeChanged) {
+        QLocale::setDefault(m_savedLocale);
+        m_localeChanged = false;
+    }
 }
 
 // ---------------------------------------------- scheme, host and URL shape --
@@ -438,6 +491,138 @@ void TstNetworkPolicy::userAgentIsExactlyTheConstructorString()
              QStringLiteral("application/x-www-form-urlencoded"));
 
     na.abortAll();
+}
+
+void TstNetworkPolicy::acceptLanguageIsFixed_data()
+{
+    QTest::addColumn<QString>("locale");
+    QTest::addColumn<QString>("expectedName");
+    QTest::newRow("C")     << QStringLiteral("C")     << QStringLiteral("C");
+    QTest::newRow("sv_SE") << QStringLiteral("sv_SE") << QStringLiteral("sv_SE");
+    QTest::newRow("ru_RU") << QStringLiteral("ru_RU") << QStringLiteral("ru_RU");
+}
+
+void TstNetworkPolicy::acceptLanguageIsFixed()
+{
+    // AC-21.14 / MIT-NET-13(a): the language header is the fixed "en" on both
+    // channels, whatever the locale and whatever translator is installed.
+    QFETCH(QString, locale);
+    QFETCH(QString, expectedName);
+
+    m_savedLocale = QLocale();
+    m_localeChanged = true;
+    QLocale::setDefault(QLocale(locale));
+    // Positive control: the locale really changed.
+    QCOMPARE(QLocale().name(), expectedName);
+
+    m_translator = new EverythingTranslator;
+    QVERIFY(QCoreApplication::installTranslator(m_translator));
+    // Positive control: the translator really is active.
+    QCOMPARE(QCoreApplication::translate("AnyContext", "Hello"), QStringLiteral("xx"));
+
+    NetworkAccess na(QStringLiteral("ua/1"), QString());
+    na.setNetworkAllowed(true);
+
+    QNetworkReply *tile = na.get(tileUrl(), NetworkPolicy::TileChannel, 4096, 5000);
+    QVERIFY(tile);
+    QCOMPARE(tile->request().rawHeader("Accept-Language"), QByteArray("en"));
+    // MIT-NET-13(a): the header is in the request exactly once.
+    QCOMPARE(acceptLanguageCount(tile->request()), 1);
+    QCOMPARE(tile->request().rawHeader("User-Agent"), QByteArray("ua/1"));
+
+    QNetworkReply *search = na.post(overpassUrl(), NetworkPolicy::OverpassChannel,
+                                    QByteArray("data=x"), 4096, 5000);
+    QVERIFY(search);
+    QCOMPARE(search->request().rawHeader("Accept-Language"), QByteArray("en"));
+    QCOMPARE(acceptLanguageCount(search->request()), 1);
+    QCOMPARE(search->request().rawHeader("User-Agent"), QByteArray("ua/1"));
+
+    na.abortAll();
+}
+
+int TstNetworkPolicy::acceptLanguageCount(const QNetworkRequest &request)
+{
+    int n = 0;
+    const QList<QByteArray> names = request.rawHeaderList();
+    for (int i = 0; i < names.size(); ++i) {
+        if (names.at(i).toLower() == "accept-language")
+            ++n;
+    }
+    return n;
+}
+
+void TstNetworkPolicy::sendAndCaptureAcceptLanguage(bool setHeader, QByteArray *value, int *lineCount)
+{
+    *value = QByteArray();
+    *lineCount = 0;
+
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+
+    QByteArray received;
+    bool headersComplete = false;
+    QTcpSocket *peer = nullptr;
+    connect(&server, &QTcpServer::newConnection, [&]() {
+        peer = server.nextPendingConnection();
+        if (!peer) return;
+        connect(peer, &QTcpSocket::readyRead, [&]() {
+            received += peer->readAll();
+            if (!headersComplete && received.contains("\r\n\r\n")) {
+                headersComplete = true;
+                peer->write("HTTP/1.0 204 No Content\r\nConnection: close\r\n\r\n");
+                peer->flush();
+                peer->disconnectFromHost();
+            }
+        });
+    });
+
+    QNetworkAccessManager nam;
+    // The suite installs an application-wide proxy; this QNAM must not use
+    // it, nor any proxy from the environment.
+    nam.setProxy(QNetworkProxy(QNetworkProxy::NoProxy));
+
+    QNetworkRequest request(QUrl(QStringLiteral("http://127.0.0.1:%1/").arg(server.serverPort())));
+    if (setHeader)
+        request.setRawHeader("Accept-Language", "en");
+    QNetworkReply *reply = nam.get(request);
+    QVERIFY(reply);
+    QSignalSpy finished(reply, SIGNAL(finished()));
+    QVERIFY(finished.isValid());
+
+    QTRY_VERIFY_WITH_TIMEOUT(headersComplete, 10000);
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+    delete reply;
+
+    const QList<QByteArray> lines = received.left(received.indexOf("\r\n\r\n")).split('\n');
+    for (int i = 1; i < lines.size(); ++i) {
+        const QByteArray line = lines.at(i).trimmed();
+        const int colon = line.indexOf(':');
+        if (colon <= 0) continue;
+        if (line.left(colon).trimmed().toLower() == "accept-language") {
+            *value = line.mid(colon + 1).trimmed();
+            ++*lineCount;
+        }
+    }
+}
+
+void TstNetworkPolicy::qtKeepsAnAppSetAcceptLanguage()
+{
+    // MIT-NET-13(c): a regression test of Qt, not of the app. Qt keeps an
+    // application-set language header as is, and fills an unset one itself
+    // (which is why NetworkAccess must set it). Exactly ONE header line must
+    // arrive: Qt appending its own value next to the app's would give two.
+    QByteArray value;
+    int lines = 0;
+
+    sendAndCaptureAcceptLanguage(true, &value, &lines);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(lines, 1);
+    QCOMPARE(value, QByteArray("en"));
+
+    sendAndCaptureAcceptLanguage(false, &value, &lines);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(lines, 1);
+    QVERIFY(!value.isEmpty());
 }
 
 void TstNetworkPolicy::cacheAttributesArePerChannel()

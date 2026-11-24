@@ -12,12 +12,18 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QDateTime>
+#include <QMetaProperty>
+#include <QSettings>
+#include <QVariantMap>
 
 #include <cmath>
 
 #include "AppSettings.h"
+#include "AppLanguage.h"
 #include "AppPaths.h"
 #include "qmlsurface/QmlSurfaceAllowlist.h"
+#include "support/LogCapture.h"
 #include "support/TestWiring.h"
 
 class tst_AppSettings : public QObject
@@ -62,7 +68,26 @@ private slots:
     void testSettingsFileIsOwnerReadWriteOnly();
     void testDataDirIsOwnerOnly();
 
+    // FR-54 / ADR-066 / MIT-STO-08 / MIT-LOG-02(v)
+    void testLanguageDefaults();
+    void testLanguageSetterAcceptsEveryChoice_data();
+    void testLanguageSetterAcceptsEveryChoice();
+    void testLanguageSetterRejectsSilently_data();
+    void testLanguageSetterRejectsSilently();
+    void testLanguageSameValueIsSilent();
+    void testLanguageSystemRemovesTheKey();
+    void testLanguageHostileStoredValues_data();
+    void testLanguageHostileStoredValues();
+    void testReadStartupLanguageMatchesConstructor_data();
+    void testReadStartupLanguageMatchesConstructor();
+    void testReadStartupLanguageCreatesNoFile();
+    void testReadStartupLanguageSchemaMismatchIsReadOnly();
+    void testRunningLanguageIsConstant();
+    void testResetAllNotifiesLanguage();
+    void testLanguageOptions();
+
 private:
+    static QByteArray fileBytes();
     // Writes settings.conf directly, then returns a fresh AppSettings over it.
     AppSettings *withFile(const QString &contents);
 
@@ -641,6 +666,325 @@ void tst_AppSettings::testDataDirIsOwnerOnly()
     QVERIFY(AppPaths::dbPath().startsWith(AppPaths::dataDir()));
     QVERIFY(AppPaths::settingsPath().startsWith(AppPaths::dataDir()));
     QVERIFY(AppPaths::tileCacheDir().startsWith(AppPaths::cacheDir()));
+}
+
+// ---- language (FR-54, ADR-066, MIT-STO-08) -----------------------------
+
+QByteArray tst_AppSettings::fileBytes()
+{
+    QFile f(AppPaths::settingsPath());
+    if (!f.open(QIODevice::ReadOnly)) return QByteArray();
+    return f.readAll();
+}
+
+void tst_AppSettings::testLanguageDefaults()
+{
+    m_settings = new AppSettings;
+    QCOMPARE(m_settings->language(), QStringLiteral("system"));
+    QCOMPARE(m_settings->runningLanguage(), QStringLiteral("system"));
+    QCOMPARE(m_settings->property("language").toString(), QStringLiteral("system"));
+    QCOMPARE(m_settings->property("runningLanguage").toString(), QStringLiteral("system"));
+    // A fresh default file never carries the key.
+    QVERIFY(!fileBytes().contains("language"));
+}
+
+void tst_AppSettings::testLanguageSetterAcceptsEveryChoice_data()
+{
+    QTest::addColumn<QString>("code");
+    QTest::newRow("en") << "en";
+    QTest::newRow("es") << "es";
+    QTest::newRow("ru") << "ru";
+    QTest::newRow("sv") << "sv";
+    QTest::newRow("system") << "system";
+}
+
+void tst_AppSettings::testLanguageSetterAcceptsEveryChoice()
+{
+    QFETCH(QString, code);
+    m_settings = new AppSettings;
+    // "system" is the default, so start from another choice to make the
+    // "system" row an actual change.
+    if (code == QLatin1String("system")) {
+        m_settings->setLanguage(QStringLiteral("sv"));
+        QCOMPARE(m_settings->language(), QStringLiteral("sv"));
+    }
+    QSignalSpy spy(m_settings, SIGNAL(languageChanged()));
+    TST_VERIFY_SPY(spy);
+
+    TestLog::LogCapture capture;
+    m_settings->setLanguage(code);
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(m_settings->language(), code);
+    TST_VERIFY_NO_UNEXPECTED_LOG(capture);
+
+    // Persisted (setLanguage syncs): a separate reader over the same file
+    // sees it without any further sync() from this object.
+    QCOMPARE(AppSettings::readStartupLanguage(), code);
+    AppSettings fresh;
+    QCOMPARE(fresh.language(), code);
+    QCOMPARE(fresh.runningLanguage(), code);
+}
+
+void tst_AppSettings::testLanguageSetterRejectsSilently_data()
+{
+    QTest::addColumn<QString>("value");
+    QTest::newRow("empty") << QString();
+    QTest::newRow("upper EN") << "EN";
+    QTest::newRow("path") << "../x";
+    QTest::newRow("trailing newline") << "sv\n";
+    QTest::newRow("untranslated de") << "de";
+    QTest::newRow("4 KiB") << QString(4096, QLatin1Char('q'));
+}
+
+void tst_AppSettings::testLanguageSetterRejectsSilently()
+{
+    QFETCH(QString, value);
+    m_settings = new AppSettings;
+    m_settings->setLanguage(QStringLiteral("es"));
+    const QByteArray before = fileBytes();
+    QVERIFY(before.contains("language=es"));
+
+    QSignalSpy spy(m_settings, SIGNAL(languageChanged()));
+    TST_VERIFY_SPY(spy);
+    TestLog::LogCapture capture;
+    capture.allow("sailtoilet.app", "rejected unknown language value",
+                  "the setter's one fixed rejection line (MIT-LOG-02(v))");
+    m_settings->setLanguage(value);
+    m_settings->sync();
+
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(m_settings->language(), QStringLiteral("es"));
+    QCOMPARE(fileBytes(), before);
+    QCOMPARE(capture.countContaining(QStringLiteral("rejected unknown language value")), 1);
+    TST_VERIFY_NO_UNEXPECTED_LOG(capture);
+    // The rejected value never reaches the log.
+    if (!value.isEmpty()) {
+        const QStringList all = capture.messages();
+        for (int i = 0; i < all.size(); ++i) {
+            QVERIFY2(!all.at(i).contains(value), qPrintable(all.at(i)));
+        }
+    }
+}
+
+void tst_AppSettings::testLanguageSameValueIsSilent()
+{
+    m_settings = new AppSettings;
+    QSignalSpy spy(m_settings, SIGNAL(languageChanged()));
+    TST_VERIFY_SPY(spy);
+
+    m_settings->setLanguage(QStringLiteral("system"));       // already the default
+    QCOMPARE(spy.count(), 0);
+    m_settings->setLanguage(QStringLiteral("ru"));
+    QCOMPARE(spy.count(), 1);
+    m_settings->setLanguage(QStringLiteral("ru"));
+    QCOMPARE(spy.count(), 1);
+}
+
+// "system" removes the key, so a file that went sv -> system is
+// byte-identical to one that never had a language choice (the 1.8.12 shape).
+void tst_AppSettings::testLanguageSystemRemovesTheKey()
+{
+    m_settings = new AppSettings;
+    m_settings->sync();
+    const QByteArray pristine = fileBytes();
+    QVERIFY(!pristine.isEmpty());
+    QVERIFY(!pristine.contains("language"));
+
+    m_settings->setLanguage(QStringLiteral("sv"));
+    QVERIFY2(fileBytes().contains("language=sv"), fileBytes().constData());
+
+    m_settings->setLanguage(QStringLiteral("system"));
+    m_settings->sync();
+    const QByteArray after = fileBytes();
+    QVERIFY2(!after.contains("language"), after.constData());
+    QCOMPARE(after, pristine);
+
+    const QSettings raw(AppPaths::settingsPath(), QSettings::IniFormat);
+    QVERIFY(!raw.contains(QStringLiteral("display/language")));
+}
+
+void tst_AppSettings::testLanguageHostileStoredValues_data()
+{
+    QTest::addColumn<QString>("line");
+    QTest::newRow("path") << "language=../x";
+    QTest::newRow("upper") << "language=EN";
+    QTest::newRow("comma list") << "language=a,b";
+    QTest::newRow("comma with a code") << "language=sv,en";
+    QTest::newRow("int") << "language=5";
+    QTest::newRow("bytearray") << "language=@ByteArray(sv)";
+    QTest::newRow("quoted") << "language=\"sv \"";
+    QTest::newRow("untranslated") << "language=de";
+    QTest::newRow("4 KiB") << (QStringLiteral("language=") + QString(4096, QLatin1Char('s')));
+}
+
+void tst_AppSettings::testLanguageHostileStoredValues()
+{
+    QFETCH(QString, line);
+    const QString contents = QStringLiteral("[schema]\nversion=1\n\n[display]\n") + line
+                             + QStringLiteral("\n");
+    AppSettings *s = withFile(contents);
+    QVERIFY(s);
+    QCOMPARE(s->language(), QStringLiteral("system"));
+    QCOMPARE(s->runningLanguage(), QStringLiteral("system"));
+    QCOMPARE(AppSettings::readStartupLanguage(), QStringLiteral("system"));
+}
+
+void tst_AppSettings::testReadStartupLanguageMatchesConstructor_data()
+{
+    QTest::addColumn<QString>("code");
+    QTest::newRow("en") << "en";
+    QTest::newRow("es") << "es";
+    QTest::newRow("ru") << "ru";
+    QTest::newRow("sv") << "sv";
+}
+
+void tst_AppSettings::testReadStartupLanguageMatchesConstructor()
+{
+    QFETCH(QString, code);
+    // Stored in the shape the setter writes, by hand, so neither side under
+    // test produced it.
+    const QString contents = QStringLiteral("[display]\nlanguage=") + code
+                             + QStringLiteral("\n\n[schema]\nversion=1\n");
+    const QString path = AppPaths::settingsPath();
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(contents.toUtf8());
+    }
+    const QByteArray before = fileBytes();
+    const QString predicted = AppSettings::readStartupLanguage();
+    QCOMPARE(fileBytes(), before);                  // read-only
+    QCOMPARE(predicted, code);
+
+    m_settings = new AppSettings;
+    QCOMPARE(m_settings->language(), predicted);
+    QCOMPARE(m_settings->runningLanguage(), predicted);
+}
+
+// MIT-STO-08(d): with no settings file, the startup read creates none --
+// including in the destructor of its untouched QSettings.
+void tst_AppSettings::testReadStartupLanguageCreatesNoFile()
+{
+    const QString path = AppPaths::settingsPath();
+    QVERIFY(!QFileInfo(path).exists());
+
+    // A bare, untouched QSettings writes nothing when destroyed.
+    {
+        const QSettings untouched(path, QSettings::IniFormat);
+        QCOMPARE(untouched.value(QStringLiteral("display/language")).isValid(), false);
+    }
+    QVERIFY(!QFileInfo(path).exists());
+
+    QCOMPARE(AppSettings::readStartupLanguage(), QStringLiteral("system"));
+    QVERIFY(!QFileInfo(path).exists());
+    QVERIFY(QDir(AppPaths::dataDir()).entryList(QDir::Files | QDir::Hidden).isEmpty());
+}
+
+// A schema mismatch means the constructor will wipe the file, so the startup
+// read answers "system" -- and leaves the file exactly as it was for the
+// constructor to deal with.
+void tst_AppSettings::testReadStartupLanguageSchemaMismatchIsReadOnly()
+{
+    const QString path = AppPaths::settingsPath();
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("[schema]\nversion=99\n\n[display]\nlanguage=sv\n");
+    }
+    const QByteArray before = fileBytes();
+    const QDateTime mtime = QFileInfo(path).lastModified();
+
+    QCOMPARE(AppSettings::readStartupLanguage(), QStringLiteral("system"));
+    QCOMPARE(fileBytes(), before);
+    QCOMPARE(QFileInfo(path).lastModified(), mtime);
+
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("[schema]\nversion=garbage\n\n[display]\nlanguage=ru\n");
+    }
+    const QByteArray before2 = fileBytes();
+    QCOMPARE(AppSettings::readStartupLanguage(), QStringLiteral("system"));
+    QCOMPARE(fileBytes(), before2);
+
+    // And the constructor agrees with the prediction.
+    TestLog::LogCapture capture;
+    capture.allow("sailtoilet.app", "settings schema mismatch",
+                  "the constructor's wipe of a mismatched file");
+    m_settings = new AppSettings;
+    QCOMPARE(m_settings->language(), QStringLiteral("system"));
+    QCOMPARE(m_settings->runningLanguage(), QStringLiteral("system"));
+    TST_VERIFY_NO_UNEXPECTED_LOG(capture);
+}
+
+void tst_AppSettings::testRunningLanguageIsConstant()
+{
+    const QMetaObject &mo = AppSettings::staticMetaObject;
+    const QMetaProperty prop = mo.property(mo.indexOfProperty("runningLanguage"));
+    QVERIFY(prop.isValid());
+    QVERIFY(prop.isConstant());
+    QVERIFY(!prop.isWritable());
+
+    withFile(QStringLiteral("[schema]\nversion=1\n\n[display]\nlanguage=ru\n"));
+    QVERIFY(m_settings);
+    QCOMPARE(m_settings->runningLanguage(), QStringLiteral("ru"));
+
+    m_settings->setLanguage(QStringLiteral("sv"));
+    QCOMPARE(m_settings->language(), QStringLiteral("sv"));
+    QCOMPARE(m_settings->runningLanguage(), QStringLiteral("ru"));
+
+    m_settings->setLanguage(QStringLiteral("system"));
+    QCOMPARE(m_settings->runningLanguage(), QStringLiteral("ru"));
+
+    m_settings->setLanguage(QStringLiteral("en"));
+    m_settings->resetAll();
+    QCOMPARE(m_settings->language(), QStringLiteral("system"));
+    QCOMPARE(m_settings->runningLanguage(), QStringLiteral("ru"));
+}
+
+void tst_AppSettings::testResetAllNotifiesLanguage()
+{
+    m_settings = new AppSettings;
+    m_settings->setLanguage(QStringLiteral("es"));
+    QSignalSpy spy(m_settings, SIGNAL(languageChanged()));
+    TST_VERIFY_SPY(spy);
+
+    m_settings->resetAll();
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(m_settings->language(), QStringLiteral("system"));
+    QVERIFY2(!fileBytes().contains("language"), fileBytes().constData());
+    QCOMPARE(AppSettings::readStartupLanguage(), QStringLiteral("system"));
+}
+
+void tst_AppSettings::testLanguageOptions()
+{
+    m_settings = new AppSettings;
+    const QByteArray before = fileBytes();
+    QSignalSpy spy(m_settings, SIGNAL(languageChanged()));
+    TST_VERIFY_SPY(spy);
+
+    const QVariantList options = m_settings->languageOptions();
+    const QStringList codes = AppLanguage::codes();
+    QCOMPARE(options.size(), 4);
+    QCOMPARE(codes.size(), 4);
+    for (int i = 0; i < options.size(); ++i) {
+        QCOMPARE(options.at(i).type(), QVariant::Map);
+        const QVariantMap entry = options.at(i).toMap();
+        QCOMPARE(entry.size(), 2);
+        QCOMPARE(entry.value(QStringLiteral("code")).toString(), codes.at(i));
+        QCOMPARE(entry.value(QStringLiteral("name")).toString(), AppLanguage::endonym(codes.at(i)));
+        QVERIFY(!entry.value(QStringLiteral("name")).toString().isEmpty());
+    }
+
+    // Also callable by name, as QML does, and side-effect free.
+    QVariantList viaMeta;
+    QVERIFY(QMetaObject::invokeMethod(m_settings, "languageOptions",
+                                      Q_RETURN_ARG(QVariantList, viaMeta)));
+    QCOMPARE(viaMeta, options);
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(m_settings->language(), QStringLiteral("system"));
+    m_settings->sync();
+    QCOMPARE(fileBytes(), before);
 }
 
 // The QML-visible surface of AppSettings is exactly the allowlisted one

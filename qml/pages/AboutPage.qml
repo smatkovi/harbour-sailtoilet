@@ -236,6 +236,17 @@ Page {
                 color: Theme.secondaryColor
                 text: qsTr("The map view is derived from harbour-sailtide by the same author, used under the MIT licence.")
             }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                //: %1 is the translator's user name; keep it exactly as it is.
+                text: qsTr("Thanks to %1 for the Swedish translation.").arg("eson57")
+            }
         }
     }
 }

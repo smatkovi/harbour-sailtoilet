@@ -17,6 +17,8 @@
 #include <sys/types.h>
 
 #include "app/AppGraph.h"
+#include "app/AppLanguage.h"
+#include "app/AppSettings.h"
 
 int main(int argc, char *argv[])
 {
@@ -40,6 +42,15 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("harbour-sailtoilet"));
 
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
+
+    // FR-54 / ADR-066: the stored language choice puts its translators above
+    // the system-language one libsailfishapp just installed. Must run before
+    // any tr()/qsTr() and before AppGraph::build() constructs AppSettings.
+    // The result is deliberately ignored: false means "system" (nothing to
+    // install) or a fault install() has already logged and rolled back, and
+    // both leave the system language in place.
+    (void)AppLanguage::install(app.data(), AppSettings::readStartupLanguage(),
+                               SailfishApp::pathTo(QStringLiteral("translations")).toLocalFile());
 
     AppGraph::build();
 

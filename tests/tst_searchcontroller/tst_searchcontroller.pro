@@ -23,6 +23,7 @@ SOURCES += tst_searchcontroller.cpp \
     ../../src/data/Database.cpp \
     ../../src/data/ToiletStore.cpp \
     ../../src/data/StorageWorker.cpp \
+    ../../src/app/AppLanguage.cpp \
     ../../src/app/AppSettings.cpp \
     ../../src/app/AppPaths.cpp \
     ../../src/app/TextSanitizer.cpp \
@@ -45,6 +46,7 @@ HEADERS += ../../src/search/SearchController.h \
     ../../src/data/ToiletStore.h \
     ../../src/data/StorageWorker.h \
     ../../src/data/ToiletRecord.h \
+    ../../src/app/AppLanguage.h \
     ../../src/app/AppSettings.h \
     ../../src/app/AppPaths.h \
     ../../src/app/TextSanitizer.h \

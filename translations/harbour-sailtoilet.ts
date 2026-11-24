@@ -111,6 +111,11 @@
         <source>Along with that rectangle, the server necessarily sees your IP address and, in the request itself, the name and version of this app, that it runs on Sailfish OS, and the address of the project&apos;s website. It can therefore tell roughly where you are and when you asked. This app cannot prevent that, and does not claim to: asking a remote server what is around you means telling it, approximately, where you are.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Thanks to %1 for the Swedish translation.</source>
+        <extracomment>%1 is the translator&apos;s user name; keep it exactly as it is.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -791,6 +796,18 @@
     </message>
     <message>
         <source>Display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The new language is used after you close and reopen the app.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

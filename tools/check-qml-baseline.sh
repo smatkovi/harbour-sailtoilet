@@ -2119,6 +2119,183 @@ qml02_hits=$(while IFS= read -r f; do
     }
   '
 done < <(find "$qml" -name '*.qml') 2>/dev/null)
+
+# MIT-QML-21(a): the ONE named exception to MIT-QML-02 (AC-21.1). The
+# Language ComboBox on SettingsPage lists the language names from
+# AppSettings.languageOptions(), constant endonyms compiled into C++ and
+# never record data, so its `text: modelData.name` is not a record string.
+# Exactly one MIT-QML-02 hit is dropped, and only when ALL of these hold on
+# the comment-stripped file:
+#   (a1) exactly one line, trimmed, is `text: modelData.name`, and it is
+#        exactly one MIT-QML-02 hit;
+#   (a2) the innermost ComboBox block that holds that line has exactly one
+#        `model:` line, and that line, trimmed, is `model: page.languageOptions`;
+#        and the file has exactly one line, trimmed,
+#        `readonly property var languageOptions: AppSettings.languageOptions()`
+#        -- READONLY, so no QML assignment can swap the endonym list for
+#        record data under the exception (the non-readonly form FAILS).
+# Any other shape is a FAIL: zero matches means the exception is stale,
+# two or more means it would be covering something it was not written for.
+echo "== MIT-QML-21(a) named exception to MIT-QML-02 =="
+q21_rel="qml/pages/SettingsPage.qml"
+q21_file="$root/$q21_rel"
+q21_bad() { echo "FAIL: MIT-QML-21(a) -- $*"; fail=1; }
+if [ ! -f "$q21_file" ]; then
+  q21_bad "$q21_rel is missing, so the named MIT-QML-02 exception has nothing to hold on to"
+else
+  q21_res="$(strip_comments "$q21_file" | awk '
+    function trim(s) { sub(/^[[:space:]]+/, "", s); sub(/[[:space:]]+$/, "", s); return s }
+    {
+      t = trim($0)
+      if (t == "readonly property var languageOptions: AppSettings.languageOptions()") props++
+      # Open a ComboBox block before counting this line s braces, so the
+      # block is on the stack while its own lines are read.
+      if ($0 ~ /(^|[^A-Za-z0-9_])ComboBox[[:space:]]*\{/) {
+        sp++; cbstart[sp] = NR; cbdepth[sp] = depth; nblk++; blk[sp] = nblk
+        models[nblk] = 0; modelok[nblk] = 0
+      }
+      if (sp > 0 && t ~ /^model[[:space:]]*:/) {
+        models[blk[sp]]++
+        if (t == "model: page.languageOptions") modelok[blk[sp]]++
+      }
+      if (t == "text: modelData.name") {
+        hits++; hitline = NR; hitblk = (sp > 0 ? blk[sp] : 0)
+      }
+      n = gsub(/\{/, "{"); m = gsub(/\}/, "}"); depth += n - m
+      while (sp > 0 && depth <= cbdepth[sp]) sp--
+    }
+    END {
+      printf "%d %d %d %d %d\n", hits + 0, hitline + 0, props + 0,
+        (hitblk ? models[hitblk] : -1), (hitblk ? modelok[hitblk] : -1)
+    }')"
+  read -r q21_n q21_line q21_props q21_models q21_modelok <<EOF
+$q21_res
+EOF
+  q21_key="$q21_rel:$q21_line: "
+  q21_hitn=$(printf '%s\n' "$qml02_hits" | grep -cF "$q21_key")
+  if [ "$q21_n" != "1" ]; then
+    q21_bad "$q21_rel must have exactly one line \`text: modelData.name\` (found $q21_n); the exception is written for one line and does not stretch"
+  elif [ "$q21_hitn" != "1" ]; then
+    q21_bad "the \`text: modelData.name\` line in $q21_rel must be exactly one MIT-QML-02 hit (found $q21_hitn)"
+  elif [ "$q21_models" = "-1" ]; then
+    q21_bad "the \`text: modelData.name\` line in $q21_rel is not inside a ComboBox block"
+  elif [ "$q21_models" != "1" ] || [ "$q21_modelok" != "1" ]; then
+    q21_bad "the ComboBox holding \`text: modelData.name\` in $q21_rel must have exactly one \`model:\` line and it must be \`model: page.languageOptions\` (model lines: $q21_models, matching: $q21_modelok)"
+  elif [ "$q21_props" != "1" ]; then
+    q21_bad "$q21_rel must have exactly one line \`readonly property var languageOptions: AppSettings.languageOptions()\` (found $q21_props); a writable languageOptions could be reassigned under the exception"
+  else
+    qml02_hits="$(printf '%s\n' "$qml02_hits" | grep -vF "$q21_key")"
+    echo "note: MIT-QML-21(a) -- one MIT-QML-02 hit excepted at $q21_rel:$q21_line (language endonyms)"
+  fi
+fi
+
+# MIT-QML-21(f1): NO PLATFORM QML SHARES A TRANSLATION CONTEXT WITH THE APP.
+# The app's own-context fallback answers every lookup in one of the app's
+# contexts, and a platform translator could answer the app's (context,
+# source) pairs. Both directions are closed by one rule over the SDK's QML
+# tree (SDK_QML, already mandatory above): over every *.qml / *.js below it,
+# comments stripped outside string literals,
+#   - no file whose base name is a <context> of the English source catalogue
+#     contains qsTr( or QT_TR_NOOP( (those take the file's base name as the
+#     context), and
+#   - no qsTranslate( / QT_TRANSLATE_NOOP( has an app context as its literal
+#     first argument.
+# Positive controls: the app contexts parsed from the catalogue are exactly
+# 13, and at least one qsTrId( is found in the tree (so the walk read real
+# platform QML, which is id-based).
+echo "== MIT-QML-21(f1) platform QML vs the app's translation contexts =="
+f1_ts="$root/translations/harbour-sailtoilet.ts"
+if [ ! -f "$f1_ts" ]; then
+  echo "FAIL: MIT-QML-21(f1) -- translations/harbour-sailtoilet.ts is missing; the app contexts cannot be read"
+  fail=1
+elif [ ! -d "$SDK_QML" ]; then
+  echo "FAIL: MIT-QML-21(f1) -- SDK_QML ($SDK_QML) is not a directory; the platform QML cannot be checked"
+  fail=1
+else
+  f1_py="$(cat <<'F1PY'
+import os, re, sys
+ts, sdk = sys.argv[1], sys.argv[2]
+text = open(ts, encoding="utf-8").read()
+ctxs = set(re.findall(r"<context>\s*<name>([^<]*)</name>", text))
+
+def strip(src):
+    out = []; i = 0; n = len(src)
+    while i < n:
+        c = src[i]
+        if c in "\"'`":
+            q = c; out.append(c); i += 1
+            while i < n and src[i] != q:
+                if src[i] == "\\" and i + 1 < n:
+                    out.append(src[i]); i += 1
+                out.append(src[i]); i += 1
+            if i < n:
+                out.append(src[i]); i += 1
+        elif src.startswith("//", i):
+            while i < n and src[i] != "\n":
+                i += 1
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("\n" * src.count("\n", i, j)); i = j
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+files = 0; trid = 0; bad = []
+tr_re = re.compile(r"(?<![A-Za-z0-9_$.])(?:qsTr|QT_TR_NOOP)\s*\(")
+tl_re = re.compile(r"(?<![A-Za-z0-9_$.])(?:qsTranslate|QT_TRANSLATE_NOOP)\s*\(\s*(\"([^\"\\]*)\"|'([^'\\]*)')")
+id_re = re.compile(r"(?<![A-Za-z0-9_$.])qsTrId\s*\(")
+for d, _, names in os.walk(sdk):
+    for nm in sorted(names):
+        if not (nm.endswith(".qml") or nm.endswith(".js")):
+            continue
+        p = os.path.join(d, nm)
+        try:
+            src = strip(open(p, encoding="utf-8", errors="replace").read())
+        except OSError as e:
+            print("UNREADABLE\t%s" % p); continue
+        files += 1
+        trid += len(id_re.findall(src))
+        base = os.path.splitext(nm)[0]
+        if base in ctxs:
+            for m in tr_re.finditer(src):
+                bad.append("%s:%d: qsTr/QT_TR_NOOP in a file named like app context %s"
+                           % (os.path.relpath(p, sdk), src.count("\n", 0, m.start()) + 1, base))
+        for m in tl_re.finditer(src):
+            lit = m.group(2) if m.group(2) is not None else m.group(3)
+            if lit in ctxs:
+                bad.append("%s:%d: qsTranslate/QT_TRANSLATE_NOOP with app context %s"
+                           % (os.path.relpath(p, sdk), src.count("\n", 0, m.start()) + 1, lit))
+print("COUNTS\t%d\t%d\t%d" % (len(ctxs), files, trid))
+for b in bad:
+    print("HIT\t" + b)
+F1PY
+)"
+  f1_out="$(python3 -c "$f1_py" "$f1_ts" "$SDK_QML" 2>&1)"; f1_rc=$?
+  f1_counts="$(printf '%s\n' "$f1_out" | awk -F'\t' '$1=="COUNTS" { print $2, $3, $4 }')"
+  read -r f1_nctx f1_nfiles f1_ntrid <<EOF
+${f1_counts:-0 0 0}
+EOF
+  f1_hits="$(printf '%s\n' "$f1_out" | awk -F'\t' '$1=="HIT" || $1=="UNREADABLE" { print "      " $0 }')"
+  if [ "$f1_rc" -ne 0 ] || [ -z "$f1_counts" ]; then
+    echo "FAIL: MIT-QML-21(f1) -- the scan did not run to completion (exit $f1_rc):"
+    printf '%s\n' "$f1_out" | sed 's|^|      |'
+    fail=1
+  elif [ -n "$f1_hits" ]; then
+    echo "FAIL: MIT-QML-21(f1) -- platform QML under SDK_QML uses one of the app's translation contexts:"
+    printf '%s\n' "$f1_hits"
+    fail=1
+  elif [ "$f1_nctx" -ne 13 ]; then
+    echo "FAIL: MIT-QML-21(f1) positive control -- $f1_nctx app contexts parsed from translations/harbour-sailtoilet.ts, expected 13 (AppLanguage::ownContexts())"
+    fail=1
+  elif [ "$f1_ntrid" -lt 1 ]; then
+    echo "FAIL: MIT-QML-21(f1) positive control -- no qsTrId( found in $f1_nfiles platform file(s) under SDK_QML; the walk did not read real platform QML"
+    fail=1
+  else
+    echo "  note: MIT-QML-21(f1) -- $f1_nfiles platform QML/JS file(s) read, $f1_ntrid qsTrId( call(s); none uses one of the $f1_nctx app contexts"
+  fi
+fi
+
 if [ -n "$qml02_hits" ]; then
   echo "FAIL: MIT-QML-02 -- record string bound to a component without textFormat"
   echo "$qml02_hits"

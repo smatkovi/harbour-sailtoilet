@@ -14,7 +14,10 @@ import "../components"
 //
 // Nothing here is bound to record text: the remorse text, TextSwitch and
 // ComboBox have no textFormat, so every string is a qsTr() literal or a
-// number.
+// number. The one exception is the language names in the Language menu:
+// they are constant endonyms from C++ (AppSettings.languageOptions()),
+// never translated and never record data, and tst_applanguage pins them
+// (MIT-QML-21(a), OQ-88).
 Page {
     id: page
 
@@ -24,6 +27,20 @@ Page {
     // the storage worker asynchronously and start as unknown.
     property int cacheRecordCount: -1
     property double cacheBytes: -1
+
+    // Read once: the table is constant for the life of the app.
+    readonly property var languageOptions: AppSettings.languageOptions()
+
+    // ComboBox index for a language code: 0 is "System default", then the
+    // table order. An unknown code falls back to 0. The code is passed in
+    // so the binding re-evaluates when AppSettings.language changes.
+    function languageIndex(code) {
+        for (var i = 0; i < languageOptions.length; i++) {
+            if (languageOptions[i].code === code)
+                return i + 1
+        }
+        return 0
+    }
 
     onStatusChanged: {
         if (status === PageStatus.Active)
@@ -165,6 +182,51 @@ Page {
                 }
             }
 
+            // Takes effect at the next start; picking one does nothing else.
+            // Silica's ComboBox assigns currentIndex itself when an item is
+            // picked, which breaks a declarative binding; the Connections
+            // below re-applies the index whenever the setting changes, so
+            // "Clear all data" (resetAll() -> "system") shows here too.
+            ComboBox {
+                id: languageCombo
+
+                label: qsTr("Language")
+                currentIndex: page.languageIndex(AppSettings.language)
+
+                Connections {
+                    target: AppSettings
+                    onLanguageChanged: languageCombo.currentIndex = page.languageIndex(AppSettings.language)
+                }
+
+                menu: ContextMenu {
+                    MenuItem {
+                        text: qsTr("System default")
+                        onClicked: AppSettings.language = "system"
+                    }
+                    Repeater {
+                        model: page.languageOptions
+                        MenuItem {
+                            // MenuItem is a Silica Label: render the endonym
+                            // as plain text, never as markup.
+                            textFormat: Text.PlainText
+                            text: modelData.name
+                            onClicked: AppSettings.language = modelData.code
+                        }
+                    }
+                }
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: AppSettings.language !== AppSettings.runningLanguage
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("The new language is used after you close and reopen the app.")
+            }
+
             SectionHeader {
                 text: qsTr("Saved data")
             }
@@ -188,12 +250,18 @@ Page {
                 id: clearCacheItem
 
                 width: parent.width
-                contentHeight: Theme.itemSizeMedium
+                // Grows with the description: translations wrap it to two or
+                // three lines, and a fixed height let it spill over the
+                // neighbouring row.
+                contentHeight: Math.max(Theme.itemSizeMedium,
+                                        clearCacheColumn.height + 2 * Theme.paddingMedium)
 
                 onClicked: remorseAction(qsTr("Clearing saved results"),
                                          function() { ToiletSearch.clearCache() })
 
                 Column {
+                    id: clearCacheColumn
+
                     anchors {
                         left: parent.left
                         right: parent.right
@@ -229,12 +297,18 @@ Page {
                 id: clearAllItem
 
                 width: parent.width
-                contentHeight: Theme.itemSizeMedium
+                // Grows with the description: translations wrap it to two or
+                // three lines, and a fixed height let it spill over the
+                // neighbouring row.
+                contentHeight: Math.max(Theme.itemSizeMedium,
+                                        clearAllColumn.height + 2 * Theme.paddingMedium)
 
                 onClicked: remorseAction(qsTr("Clearing everything"),
                                          function() { ToiletSearch.clearAllData() })
 
                 Column {
+                    id: clearAllColumn
+
                     anchors {
                         left: parent.left
                         right: parent.right
@@ -274,8 +348,10 @@ Page {
 
                 Label {
                     x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
                     anchors.verticalCenter: parent.verticalCenter
                     textFormat: Text.PlainText
+                    truncationMode: TruncationMode.Fade
                     color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
                     text: qsTr("About and privacy")
                 }

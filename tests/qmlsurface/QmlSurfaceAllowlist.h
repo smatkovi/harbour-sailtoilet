@@ -109,10 +109,10 @@ inline bool allowlistFor(const QByteArray &className,
                          QSet<QByteArray> *writableProps)
 {
     if (className == "AppSettings") {
-        *methods = names("setLastCentre clearLastCentre resetAll radiusOptions sync");
+        *methods = names("setLastCentre clearLastCentre resetAll radiusOptions languageOptions sync");
         *writableProps = names("radiusMetres units filterWheelchair filterChangingTable "
                                "filterFree filterOpenNow lastCentreLat lastCentreLon "
-                               "lastCentreManual");
+                               "lastCentreManual language");
         return true;
     }
     if (className == "UnitFormatter") {
