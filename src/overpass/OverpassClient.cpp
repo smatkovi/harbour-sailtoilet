@@ -60,7 +60,17 @@ OverpassClient::OverpassClient(NetworkAccess *net, QObject *parent)
     , m_net(net)
     , m_suppressFailure(false)
     , m_lastRefusal(NetworkPolicy::Admitted)
+    , m_endpointIndex(0)
 {
+}
+
+void OverpassClient::setEndpointIndex(int index)
+{
+    if (index < 0 || index >= Endpoints::kOverpassCount) {
+        qCWarning(lcNet, "OverpassClient: ignoring unknown endpoint index");
+        return;
+    }
+    m_endpointIndex = index;
 }
 
 bool OverpassClient::busy() const
@@ -90,7 +100,7 @@ bool OverpassClient::request(const QueryKey &key, const BBox &box)
         cancel();
     }
 
-    QNetworkReply *reply = m_net->post(QUrl(QString::fromLatin1(Endpoints::kOverpassUrl)),
+    QNetworkReply *reply = m_net->post(QUrl(QString::fromLatin1(Endpoints::kOverpassUrls[m_endpointIndex])),
                                        NetworkPolicy::OverpassChannel, body,
                                        OverpassQuery::maxResponseBytes(),
                                        OverpassQuery::timeoutMs());

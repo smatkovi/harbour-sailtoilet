@@ -5,6 +5,7 @@
 #include "AppLanguage.h"
 #include "AppPaths.h"
 #include "Logging.h"
+#include "../net/Endpoints.h"
 
 #include <QFile>
 #include <QVariant>
@@ -20,6 +21,7 @@ namespace {
 // The complete key set. Other keys are never read; resetAll() clears them.
 const char kKeySchema[]            = "schema/version";
 const char kKeyRadius[]            = "search/radiusMetres";
+const char kKeyOverpassServer[]    = "search/overpassServer";
 const char kKeyUnits[]             = "display/units";
 const char kKeyLanguage[]          = "display/language";
 const char kKeyFilterWheelchair[]  = "filters/wheelchair";
@@ -116,6 +118,38 @@ void AppSettings::setRadiusMetres(int metres)
     if (radiusMetres() == metres) return;
     m_settings.setValue(QLatin1String(kKeyRadius), metres);
     emit radiusMetresChanged();
+}
+
+// ---- Overpass instance -----------------------------------------------
+//
+// An index, never a host name: a corrupt file or a stray write can only
+// select one of the instances compiled into Endpoints.h, or fall back to 0.
+
+int AppSettings::overpassServer() const
+{
+    bool ok = false;
+    const int v = m_settings.value(QLatin1String(kKeyOverpassServer), 0).toInt(&ok);
+    return (ok && v >= 0 && v < Endpoints::kOverpassCount) ? v : 0;
+}
+
+void AppSettings::setOverpassServer(int index)
+{
+    if (index < 0 || index >= Endpoints::kOverpassCount) {
+        qCWarning(lcApp, "rejected out-of-range Overpass server index");
+        return;
+    }
+    if (overpassServer() == index) return;
+    m_settings.setValue(QLatin1String(kKeyOverpassServer), index);
+    emit overpassServerChanged();
+}
+
+QStringList AppSettings::overpassServerOptions() const
+{
+    QStringList out;
+    for (int i = 0; i < Endpoints::kOverpassCount; ++i) {
+        out << QString::fromLatin1(Endpoints::kOverpassHostNames[i]);
+    }
+    return out;
 }
 
 // ---- units -----------------------------------------------------------
@@ -365,6 +399,7 @@ void AppSettings::resetAll()
     sync();
 
     emit radiusMetresChanged();
+    emit overpassServerChanged();
     emit unitsChanged();
     emit filterWheelchairChanged();
     emit filterChangingTableChanged();

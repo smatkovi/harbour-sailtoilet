@@ -124,6 +124,16 @@ void AppGraph::construct()
 
     m_network = new NetworkAccess(BuildInfo::userAgent(), AppPaths::tileCacheDir(), owner);
     m_overpass = new OverpassClient(m_network, owner);
+    // The only place that knows both: the stored instance choice follows the
+    // setting, and takes effect on the next query.
+    m_overpass->setEndpointIndex(m_settings->overpassServer());
+    {
+        AppSettings *settings = m_settings;
+        OverpassClient *overpass = m_overpass;
+        connect(settings, &AppSettings::overpassServerChanged, overpass, [settings, overpass]() {
+            overpass->setEndpointIndex(settings->overpassServer());
+        });
+    }
 
     m_worker = new StorageWorker();          // no parent: lives on its thread
     m_workerThread = new QThread(owner);

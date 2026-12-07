@@ -285,6 +285,12 @@ void TstNetworkPolicy::allowlistIsExactlyTwoHosts()
 {
     QVERIFY(NetworkPolicy::isHostAllowed(QString::fromLatin1(Endpoints::kOverpassHostName)));
     QVERIFY(NetworkPolicy::isHostAllowed(QString::fromLatin1(Endpoints::kTileHostName)));
+    // Every selectable Overpass instance, and only those.
+    for (int i = 0; i < Endpoints::kOverpassCount; ++i) {
+        QVERIFY(NetworkPolicy::isHostAllowed(QString::fromLatin1(Endpoints::kOverpassHostNames[i])));
+        QCOMPARE(NetworkPolicy::channelForHost(QString::fromLatin1(Endpoints::kOverpassHostNames[i])),
+                 NetworkPolicy::OverpassChannel);
+    }
     QVERIFY(!NetworkPolicy::isHostAllowed(QStringLiteral("nominatim.openstreetmap.org")));
     QVERIFY(!NetworkPolicy::isHostAllowed(QStringLiteral("www.openstreetmap.org")));
     QVERIFY(!NetworkPolicy::isHostAllowed(QString()));

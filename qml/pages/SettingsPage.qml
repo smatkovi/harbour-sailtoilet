@@ -94,6 +94,25 @@ Page {
                 }
             }
 
+            ComboBox {
+                label: qsTr("Search server")
+                description: qsTr("The public Overpass instance that answers the searches. Switch to another one when the default says it is at capacity.")
+                currentIndex: AppSettings.overpassServer
+
+                menu: ContextMenu {
+                    Repeater {
+                        // Constant host names from C++, never translated and
+                        // never record data.
+                        model: AppSettings.overpassServerOptions()
+
+                        MenuItem {
+                            text: modelData
+                            onClicked: AppSettings.overpassServer = index
+                        }
+                    }
+                }
+            }
+
             // Changing the radius can start a network query, so errors and
             // backoff are shown here too. Collapses to height 0 when there
             // is nothing to say. Unlike MapPage, it stays empty in

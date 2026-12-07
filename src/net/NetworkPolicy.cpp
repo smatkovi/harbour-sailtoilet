@@ -18,8 +18,19 @@ const qint64 kOverpassWindowMs    = 60LL * 60LL * 1000LL;   // 60 minutes
 
 // The compile-time host allowlist, from Endpoints.h. Matched with
 // operator==, never by suffix, prefix or wildcard.
-inline QString overpassHost() { return QString::fromLatin1(Endpoints::kOverpassHostName); }
 inline QString tileHost()     { return QString::fromLatin1(Endpoints::kTileHostName); }
+
+// Every Overpass instance the build knows about. The setting selects one by
+// index, so this list -- not the setting -- bounds the host surface.
+inline bool isOverpassHost(const QString &host)
+{
+    for (int i = 0; i < Endpoints::kOverpassCount; ++i) {
+        if (host == QString::fromLatin1(Endpoints::kOverpassHostNames[i])) {
+            return true;
+        }
+    }
+    return false;
+}
 
 } // namespace
 
@@ -41,7 +52,7 @@ qint64 NetworkPolicy::nowMs() const
 
 bool NetworkPolicy::isHostAllowed(const QString &host)
 {
-    return host == overpassHost() || host == tileHost();
+    return isOverpassHost(host) || host == tileHost();
 }
 
 NetworkPolicy::Channel NetworkPolicy::channelForHost(const QString &host)
@@ -49,7 +60,7 @@ NetworkPolicy::Channel NetworkPolicy::channelForHost(const QString &host)
     if (host == tileHost()) {
         return TileChannel;
     }
-    return OverpassChannel;   // kOverpassHostName, and the don't-care case
+    return OverpassChannel;   // kOverpassHostNames, and the don't-care case
                               // for a host admit() already rejected.
 }
 

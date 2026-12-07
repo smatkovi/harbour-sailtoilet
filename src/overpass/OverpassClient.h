@@ -63,6 +63,12 @@ public:
     // from NetworkPolicy, it is not an error class).
     bool request(const QueryKey &key, const BBox &box);
 
+    // Which Endpoints::kOverpassUrls entry the next request() uses. Out of
+    // range is ignored, so the URL is always one the build knows; a change
+    // while a reply is in flight does not disturb it. Plain setter, not a
+    // slot or Q_INVOKABLE: AppGraph drives it from AppSettings, QML cannot.
+    void setEndpointIndex(int index);
+
     void cancel();          // aborts without emitting failed()
     bool busy() const;
     const QueryKey &currentKey() const { return m_currentKey; }
@@ -102,6 +108,7 @@ private:
     QueryKey m_currentKey;
     bool m_suppressFailure;   // set while we abort deliberately
     NetworkPolicy::Verdict m_lastRefusal;
+    int m_endpointIndex;
 };
 
 #endif // SAILTOILET_OVERPASSCLIENT_H

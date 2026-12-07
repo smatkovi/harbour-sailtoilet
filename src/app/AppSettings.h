@@ -17,6 +17,7 @@
 // Stored keys:
 //   schema/version
 //   search/radiusMetres
+//   search/overpassServer   (index into Endpoints::kOverpassUrls; 0 default)
 //   display/units
 //   display/language   (absent == "system"; see AppLanguage.h)
 //   filters/wheelchair filters/changingTable filters/free filters/openNow
@@ -42,6 +43,7 @@ class AppSettings : public QObject
     Q_OBJECT
 
     Q_PROPERTY(int radiusMetres READ radiusMetres WRITE setRadiusMetres NOTIFY radiusMetresChanged)
+    Q_PROPERTY(int overpassServer READ overpassServer WRITE setOverpassServer NOTIFY overpassServerChanged)
     Q_PROPERTY(int units READ units WRITE setUnits NOTIFY unitsChanged)
 
     Q_PROPERTY(bool filterWheelchair READ filterWheelchair WRITE setFilterWheelchair NOTIFY filterWheelchairChanged)
@@ -71,6 +73,11 @@ public:
 
     int radiusMetres() const;
     void setRadiusMetres(int metres);
+
+    // Index into Endpoints::kOverpassUrls. Out of range reads as 0 and is
+    // refused on write, so the host can only ever be one the build knows.
+    int overpassServer() const;
+    void setOverpassServer(int index);
 
     int units() const;
     void setUnits(int u);
@@ -123,6 +130,10 @@ public:
     // ("500", "1000", ...); the page formats them through UnitFormatter.
     Q_INVOKABLE QStringList radiusOptions() const;
 
+    // The Overpass instances this build knows, in index order, as host
+    // names for the settings ComboBox. Constant, never translated.
+    Q_INVOKABLE QStringList overpassServerOptions() const;
+
     // The 4 language choices in table order, each {code, name} with the
     // name in the language itself (AppLanguage::endonym()). "system" is not
     // included; the page adds its own entry for it. No side effects.
@@ -133,6 +144,7 @@ public:
 
 signals:
     void radiusMetresChanged();
+    void overpassServerChanged();
     void unitsChanged();
     void filterWheelchairChanged();
     void filterChangingTableChanged();

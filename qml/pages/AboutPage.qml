@@ -61,7 +61,7 @@ Page {
                 textFormat: Text.PlainText
                 wrapMode: Text.WordWrap
                 color: Theme.primaryColor
-                text: qsTr("SailToilet contacts exactly two servers, and no others:")
+                text: qsTr("SailToilet contacts exactly two servers at a time, and no others:")
             }
 
             Label {
@@ -70,7 +70,7 @@ Page {
                 textFormat: Text.PlainText
                 wrapMode: Text.WordWrap
                 color: Theme.primaryColor
-                text: qsTr("overpass-api.de — the Overpass API instance that answers the toilet searches.")
+                text: qsTr("overpass-api.de — the Overpass API instance that answers the toilet searches, unless another one is chosen in Settings. The alternatives are overpass.kumi.systems and overpass.private.coffee; no other host can be reached.")
             }
 
             Label {
